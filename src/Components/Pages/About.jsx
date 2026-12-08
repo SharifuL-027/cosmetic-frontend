@@ -70,13 +70,10 @@ export default function About() {
             className="relative overflow-hidden bg-white border border-gray-200 shadow-sm aspect-[4/3]"
           >
             <img
-              src="https://res.cloudinary.com/wtbwxhmc/image/upload/f_auto,q_auto/v1796711678/Product_in_commercial_presentation_64689ada_skd4xx.jpg"
+              src="https://res.cloudinary.com/wtbwxhmc/image/upload/v1796725162/Banner_featuring_three_products_537f71a6_h76rwo.jpg"
               alt="White Birch Beauty Signature Collection"
               className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
             />
-            <span className="absolute top-4 left-4 bg-black text-white text-[10px] poppins-bold uppercase tracking-[0.2em] px-3.5 py-1.5">
-              Signature Edition
-            </span>
           </motion.div>
 
           <motion.div

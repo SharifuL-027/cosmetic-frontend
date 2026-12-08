@@ -15,6 +15,7 @@ import UserRoute from './UserRoute';
 import Checkout from '../Pages/Checkout';
 import EditProduct from '../Admin/EditProduct';
 import ProductDetails from '../Pages/ProductDetails';
+import About from '../Pages/About';
 
 export const router = createBrowserRouter([
   
@@ -26,7 +27,8 @@ export const router = createBrowserRouter([
       { path: 'shop', element: <Shop /> },
       { path: 'checkout', element: <Checkout /> },
       { path: '/product/:id', element: <ProductDetails /> },
-      
+      { path: 'about', element: <About /> },
+    
     ],
   },
   { 
