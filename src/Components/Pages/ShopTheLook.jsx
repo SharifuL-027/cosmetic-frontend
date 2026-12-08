@@ -19,7 +19,7 @@ const defaultCampaigns = [
     id: 2,
     title: 'THE PERFECT POUT',
     subtitle: 'Bold lips that make a statement',
-    modelImage: 'https://images.unsplash.com/photo-1596704017254-9b121068fb31?q=80&w=1000',
+    modelImage: 'https://res.cloudinary.com/wtbwxhmc/image/upload/v1796730602/Creating_product_image_with_model_522607a8_ihqz36.jpg',
     imagePosition: 'right',
     routineLink: '/shop?sub=Lips',
     keywords: ['lip', 'lips', 'lipstick', 'lip gloss', 'lipgloss', 'lip liner', 'lip balm', 'tint'],

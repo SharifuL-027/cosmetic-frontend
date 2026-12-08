@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 const slides = [
   {
     id: 1,
-    image: "https://res.cloudinary.com/wtbwxhmc/image/upload/v1792224591/Cosmetics_arranged_on_vanity_2K_20261017140724_kb5s9a.jpg",
+    image: "https://res.cloudinary.com/wtbwxhmc/image/upload/v1796731234/Requesting_nicer_model_e42e8f88_iqcm6q.jpg",
     preTitle: "THE COUNTDOWN IS ON",
     title: "GLOW YOUR OWN WAY",
     subtitle: "Ready, Set, Glow! Discover your daily beauty surprises.",
