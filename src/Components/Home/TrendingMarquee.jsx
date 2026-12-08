@@ -71,7 +71,7 @@ export default function TrendingMarquee() {
                 boxShadow:
                   '-15px 15px 30px rgba(0,0,0,0.15), inset 0 0 0 1px rgba(255,255,255,0.5)'
               }}
-              className="relative w-48 md:w-72 aspect-[3/4] shrink-0 rounded-2xl overflow-hidden cursor-pointer group bg-white"
+              className="relative w-48 md:w-72 aspect-3/4 shrink-0 rounded-2xl overflow-hidden cursor-pointer group bg-white"
             >
               <Link to={`/product/${product._id}`} className="block w-full h-full">
                 {/* Product Image */}
@@ -83,7 +83,7 @@ export default function TrendingMarquee() {
                 />
 
                 {/* Glass/Glossy Reflection Effect on Hover */}
-                <div className="absolute inset-0 bg-gradient-to-tr from-black/50 via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <div className="absolute inset-0 bg-linear-to-tr from-black/50 via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
                 {/* Hover Product Title Overlay */}
                 <div className="absolute bottom-4 left-4 right-4 z-10 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 bg-white/90 backdrop-blur-md px-3.5 py-2.5 rounded-xl border border-white/60 shadow-sm">

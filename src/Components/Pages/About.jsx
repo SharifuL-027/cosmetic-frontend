@@ -38,7 +38,7 @@ const values = [
 export default function About() {
   return (
     <section className="w-full bg-[#F9F9F9] text-[#111111] py-16 md:py-24 overflow-hidden">
-      <div className="max-w-350 mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-450 mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* ---------- Header ---------- */}
         <motion.div
@@ -47,13 +47,11 @@ export default function About() {
           transition={{ duration: 0.6 }}
           className="mx-auto max-w-2xl text-center"
         >
-          <p className="text-[11px] poppins-bold uppercase tracking-[0.3em] text-[#CB006B]">
-            Our Heritage &amp; Philosophy
-          </p>
+          
           <h1 className="mt-3 text-3xl sm:text-4xl md:text-5xl poppins-bold-italic tracking-tight uppercase text-black leading-tight">
             Beauty That <span className="text-[#CB006B]">Empowers</span> You
           </h1>
-          <p className="mt-4 text-sm sm:text-base leading-relaxed text-gray-600">
+          <p className="mt-4 text-sm sm:text-base text-justify poppins-medium leading-relaxed text-gray-600">
             {BRAND_NAME} was created with a singular vision — to craft high-performance
             cosmetics and beauty essentials that celebrate natural radiance and
             modern artistry.
