@@ -67,7 +67,7 @@ export default function About() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="relative overflow-hidden bg-white border border-gray-200 shadow-sm aspect-[4/3]"
+            className="relative overflow-hidden bg-white border border-gray-200 shadow-sm aspect-4/3"
           >
             <img
               src="https://res.cloudinary.com/wtbwxhmc/image/upload/v1796725162/Banner_featuring_three_products_537f71a6_h76rwo.jpg"
