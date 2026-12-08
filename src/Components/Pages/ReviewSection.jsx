@@ -41,7 +41,7 @@ export default function ReviewSection() {
   const [newReview, setNewReview] = useState({ name: '', rating: 5, comment: '' });
   const [hoveredStar, setHoveredStar] = useState(0);
 
-  // স্টার রেটিং অনুযায়ী টেক্সট লেবেল
+  // স্টার রেটিং অনুযায়ী টেক্সট লেবেল
   const ratingLabels = ["Poor", "Fair", "Good", "Very Good", "Excellent!"];
 
   const handleSubmit = (e) => {
@@ -64,7 +64,7 @@ export default function ReviewSection() {
   };
 
   return (
-    <section className="w-full bg-[#FAF9F6] py-24 px-4 sm:px-6 lg:px-8 border-t border-gray-200/60">
+    <section className="w-full bg-[#FAF9F6] py-24 px-4 sm:px-6 lg:px-8 border-t border-gray-200/60 poppins-medium">
       <div className="max-w-6xl mx-auto">
         
         {/* Header & Rating Summary */}
@@ -73,9 +73,9 @@ export default function ReviewSection() {
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-[#CB006B] text-[11px] font-bold tracking-[0.3em] uppercase mb-3 flex items-center gap-1.5"
+            className="text-[#CB006B] text-xs sm:text-sm poppins-bold tracking-[0.25em] uppercase mb-3 flex items-center gap-2"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-4 h-4" />
             Client Testimonials
           </motion.span>
           
@@ -84,7 +84,7 @@ export default function ReviewSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-3xl md:text-4xl poppins-bold-italic tracking-tighter uppercase text-black mb-6"
+            className="text-3xl sm:text-4xl md:text-5xl poppins-bold-italic tracking-tight uppercase text-black mb-6"
           >
             Loved by <span className="italic text-[#CB006B]">Beauty</span> Lovers
           </motion.h2>
@@ -95,16 +95,16 @@ export default function ReviewSection() {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="flex items-center gap-4 bg-white px-6 py-3 rounded-full border border-gray-200/80 shadow-sm"
+            className="flex flex-wrap justify-center items-center gap-3 sm:gap-4 bg-white px-7 py-3.5 rounded-full border border-gray-200/80 shadow-sm"
           >
             <div className="flex items-center gap-1">
               {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-[#CB006B] text-[#CB006B]" />
+                <Star key={i} className="w-4 h-4 sm:w-5 sm:h-5 fill-[#CB006B] text-[#CB006B]" />
               ))}
             </div>
-            <span className="text-xs font-bold tracking-wider text-black">4.9 OUT OF 5</span>
+            <span className="text-xs sm:text-sm poppins-bold tracking-wider text-black">4.9 OUT OF 5</span>
             <span className="text-gray-300">|</span>
-            <span className="text-xs text-gray-500 font-medium">{reviews.length} Verified Reviews</span>
+            <span className="text-xs sm:text-sm text-gray-600 poppins-medium">{reviews.length} Verified Reviews</span>
           </motion.div>
         </div>
 
@@ -122,9 +122,9 @@ export default function ReviewSection() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className={`relative p-8 bg-white border transition-all duration-300 flex flex-col justify-between group hover:shadow-xl hover:-translate-y-1 ${
+                  className={`relative p-8 sm:p-9 bg-white border transition-all duration-300 flex flex-col justify-between group hover:shadow-xl hover:-translate-y-1 ${
                     isAdmin 
-                      ? 'border-black bg-gradient-to-b from-gray-900 to-black text-white' 
+                      ? 'border-black bg-linear-to-b from-gray-900 to-black text-white' 
                       : 'border-gray-200/80 text-gray-800'
                   }`}
                 >
@@ -135,7 +135,7 @@ export default function ReviewSection() {
                         {[...Array(5)].map((_, i) => (
                           <Star 
                             key={i} 
-                            className={`w-4 h-4 ${
+                            className={`w-4 h-4 sm:w-5 sm:h-5 ${
                               i < review.rating 
                                 ? (isAdmin ? 'fill-pink-400 text-pink-400' : 'fill-[#CB006B] text-[#CB006B]') 
                                 : (isAdmin ? 'fill-gray-800 text-gray-800' : 'fill-gray-100 text-gray-200')
@@ -143,21 +143,21 @@ export default function ReviewSection() {
                           />
                         ))}
                       </div>
-                      <span className={`text-[11px] font-medium ${isAdmin ? 'text-gray-400' : 'text-gray-400'}`}>
+                      <span className={`text-xs poppins-medium ${isAdmin ? 'text-gray-300' : 'text-gray-500'}`}>
                         {review.date}
                       </span>
                     </div>
 
                     {/* Review Comment */}
-                    <p className={`text-sm leading-relaxed mb-8 font-light italic ${isAdmin ? 'text-gray-200' : 'text-gray-700'}`}>
+                    <p className={`text-base leading-relaxed mb-8 poppins-medium ${isAdmin ? 'text-gray-100' : 'text-gray-800'}`}>
                       "{review.comment}"
                     </p>
                   </div>
 
                   {/* User Profile Info */}
-                  <div className={`flex items-center gap-3.5 pt-5 border-t ${isAdmin ? 'border-gray-800' : 'border-gray-100'}`}>
+                  <div className={`flex items-center gap-4 pt-5 border-t ${isAdmin ? 'border-gray-800' : 'border-gray-100'}`}>
                     {/* Avatar Circle */}
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs uppercase tracking-wider ${
+                    <div className={`w-11 h-11 rounded-full flex items-center justify-center poppins-bold text-sm uppercase tracking-wider shrink-0 ${
                       isAdmin 
                         ? 'bg-[#CB006B] text-white shadow-lg' 
                         : 'bg-pink-50 text-[#CB006B] border border-pink-100'
@@ -167,18 +167,18 @@ export default function ReviewSection() {
 
                     <div className="flex flex-col">
                       <div className="flex items-center gap-1.5">
-                        <span className={`text-xs font-bold uppercase tracking-wider ${isAdmin ? 'text-white' : 'text-black'}`}>
+                        <span className={`text-sm poppins-bold uppercase tracking-wider ${isAdmin ? 'text-white' : 'text-black'}`}>
                           {review.name}
                         </span>
                         {isAdmin ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-pink-400" />
+                          <CheckCircle2 className="w-4 h-4 text-pink-400" />
                         ) : (
-                          <ShieldCheck className="w-3.5 h-3.5 text-[#CB006B]" />
+                          <ShieldCheck className="w-4 h-4 text-[#CB006B]" />
                         )}
                       </div>
 
-                      <span className={`text-[10px] uppercase tracking-widest font-semibold mt-0.5 ${
-                        isAdmin ? 'text-pink-400' : 'text-gray-400'
+                      <span className={`text-xs uppercase tracking-wider poppins-medium mt-0.5 ${
+                        isAdmin ? 'text-pink-400' : 'text-gray-500'
                       }`}>
                         {isAdmin ? 'WBB Official Team' : 'Verified Buyer'}
                       </span>
@@ -197,9 +197,9 @@ export default function ReviewSection() {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => setIsFormOpen(true)}
-              className="bg-black text-white px-10 py-4 text-xs font-bold uppercase tracking-[0.25em] hover:bg-[#CB006B] transition-all duration-300 flex items-center gap-3 shadow-md"
+              className="bg-black text-white px-10 py-4 text-xs sm:text-sm poppins-bold uppercase tracking-[0.2em] hover:bg-[#CB006B] transition-all duration-300 flex items-center gap-3 shadow-md cursor-pointer"
             >
-              <MessageSquare className="w-4 h-4" />
+              <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
               Write A Review
             </motion.button>
           ) : (
@@ -212,14 +212,16 @@ export default function ReviewSection() {
               {/* Close Button */}
               <button 
                 onClick={() => setIsFormOpen(false)}
-                className="absolute top-6 right-6 text-gray-400 hover:text-black transition-colors"
+                className="absolute top-6 right-6 text-gray-400 hover:text-black transition-colors cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-6 h-6" />
               </button>
 
               <div className="text-center mb-8">
-                <span className="text-[#CB006B] text-[10px] font-bold tracking-[0.3em] uppercase block mb-2">Share Your Experience</span>
-                <h3 className="text-2xl font-light uppercase tracking-tight text-black" style={{ fontFamily: "Georgia, serif" }}>
+                <span className="text-[#CB006B] text-xs poppins-bold tracking-[0.25em] uppercase block mb-2">
+                  Share Your Experience
+                </span>
+                <h3 className="text-2xl sm:text-3xl poppins-bold-italic uppercase tracking-tight text-black">
                   Leave Your <span className="italic text-[#CB006B]">Feedback</span>
                 </h3>
               </div>
@@ -227,8 +229,8 @@ export default function ReviewSection() {
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Interactive Star Rating Selector */}
                 <div className="flex flex-col items-center bg-pink-50/50 p-6 rounded-lg border border-pink-100">
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-gray-500 mb-3">
-                    Select Rating: <span className="text-[#CB006B] font-bold">{ratingLabels[(hoveredStar || newReview.rating) - 1]}</span>
+                  <span className="text-xs sm:text-sm poppins-medium uppercase tracking-wider text-gray-600 mb-3">
+                    Select Rating: <span className="text-[#CB006B] poppins-bold">{ratingLabels[(hoveredStar || newReview.rating) - 1]}</span>
                   </span>
                   <div className="flex gap-2">
                     {[1, 2, 3, 4, 5].map((star) => (
@@ -238,10 +240,10 @@ export default function ReviewSection() {
                         onMouseEnter={() => setHoveredStar(star)}
                         onMouseLeave={() => setHoveredStar(0)}
                         onClick={() => setNewReview({ ...newReview, rating: star })}
-                        className="focus:outline-none transition-transform hover:scale-125 duration-200"
+                        className="focus:outline-none transition-transform hover:scale-125 duration-200 cursor-pointer"
                       >
                         <Star 
-                          className={`w-8 h-8 transition-colors ${
+                          className={`w-8 h-8 sm:w-9 sm:h-9 transition-colors ${
                             star <= (hoveredStar || newReview.rating) 
                               ? 'fill-[#CB006B] text-[#CB006B]' 
                               : 'fill-gray-200 text-gray-200'
@@ -253,28 +255,32 @@ export default function ReviewSection() {
                 </div>
 
                 {/* Input Fields */}
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-600 mb-1.5">Your Name</label>
+                    <label className="block text-xs poppins-bold uppercase tracking-wider text-gray-700 mb-2">
+                      Your Name
+                    </label>
                     <input 
                       type="text" 
                       placeholder="e.g. Sophia Loren" 
                       value={newReview.name}
                       onChange={(e) => setNewReview({ ...newReview, name: e.target.value })}
                       required
-                      className="w-full px-4 py-3.5 bg-gray-50/50 border border-gray-200 focus:outline-none focus:border-[#CB006B] focus:bg-white text-sm transition-all"
+                      className="w-full px-4 py-3.5 bg-gray-50/50 border border-gray-200 focus:outline-none focus:border-[#CB006B] focus:bg-white text-base poppins-medium transition-all"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-600 mb-1.5">Your Review</label>
+                    <label className="block text-xs poppins-bold uppercase tracking-wider text-gray-700 mb-2">
+                      Your Review
+                    </label>
                     <textarea 
                       placeholder="How was your experience with WBB products?" 
                       rows="4"
                       value={newReview.comment}
                       onChange={(e) => setNewReview({ ...newReview, comment: e.target.value })}
                       required
-                      className="w-full px-4 py-3.5 bg-gray-50/50 border border-gray-200 focus:outline-none focus:border-[#CB006B] focus:bg-white text-sm resize-none transition-all"
+                      className="w-full px-4 py-3.5 bg-gray-50/50 border border-gray-200 focus:outline-none focus:border-[#CB006B] focus:bg-white text-base poppins-medium resize-none transition-all"
                     ></textarea>
                   </div>
                 </div>
@@ -284,13 +290,13 @@ export default function ReviewSection() {
                   <button 
                     type="button"
                     onClick={() => setIsFormOpen(false)}
-                    className="flex-1 border border-gray-300 text-black py-4 text-xs font-bold uppercase tracking-widest hover:bg-gray-100 transition-colors"
+                    className="flex-1 border border-gray-300 text-black py-4 text-xs sm:text-sm poppins-bold uppercase tracking-widest hover:bg-gray-100 transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button 
                     type="submit"
-                    className="flex-1 bg-[#CB006B] text-white py-4 text-xs font-bold uppercase tracking-widest hover:bg-black transition-colors shadow-lg"
+                    className="flex-1 bg-[#CB006B] text-white py-4 text-xs sm:text-sm poppins-bold uppercase tracking-widest hover:bg-black transition-colors shadow-lg cursor-pointer"
                   >
                     Submit Review
                   </button>

@@ -4,6 +4,7 @@ import ShopTheLook from '../Pages/ShopTheLook';
 import BannerPromotion from './BannerPromotion';
 import CategoryShowcase from './CategoryShowcase';
 import FoundationBanner from './FoundationBanner';
+import LatestFromWBB from './LatestFromWBB';
 import LuxuryBeauty from './LuxuryBeauty';
 import TrendingMarquee from './TrendingMarquee';
 
@@ -12,11 +13,12 @@ export default function Home() {
     <div className="w-full">
       <Hero />
       <LuxuryBeauty/>
-      <BannerPromotion/>
+      <FoundationBanner/>
       <CategoryShowcase/>
       <TrendingMarquee/>
       <ShopTheLook/>
-      <FoundationBanner/>
+      <BannerPromotion/>
+      <LatestFromWBB/>
       <ReviewSection/>
     </div>
   );

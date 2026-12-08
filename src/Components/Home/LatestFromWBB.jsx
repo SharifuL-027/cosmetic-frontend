@@ -22,9 +22,9 @@ export default function LatestFromWBB() {
             transition={{ duration: 0.7, ease: 'easeOut' }}
             className="lg:col-span-6 relative"
           >
-            <div className="relative aspect-[4/3] sm:aspect-[5/4] w-full overflow-hidden rounded-3xl bg-[#F9F9F9] border border-gray-200 shadow-sm group">
+            <div className="relative aspect-4/3 sm:aspect-5/4 w-full overflow-hidden rounded-none bg-[#F9F9F9] border border-gray-200 shadow-sm group">
               <img
-                src="https://res.cloudinary.com/wtbwxhmc/image/upload/f_auto,q_auto/v1796711678/Product_in_commercial_presentation_64689ada_skd4xx.jpg"
+                src="https://res.cloudinary.com/wtbwxhmc/image/upload/v1796731488/Requesting_nicer_model_5673804b_tbqeez.jpg"
                 alt="The latest from White Birch Beauty"
                 decoding="async"
                 className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-1000 ease-out"
@@ -33,9 +33,7 @@ export default function LatestFromWBB() {
               {/* Subtle Top-Left Tag */}
               <div className="absolute top-4 left-4 sm:top-6 sm:left-6 bg-black/90 backdrop-blur-xs text-white px-4 py-1.5 rounded-full flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-[#f50083]" />
-                <span className="text-[10px] poppins-bold uppercase tracking-[0.2em]">
-                  New Editorial Release
-                </span>
+               
               </div>
             </div>
           </motion.div>
@@ -57,7 +55,7 @@ export default function LatestFromWBB() {
               <span className="text-[#CB006B]">White Birch Beauty</span>
             </h2>
 
-            <p className="mt-5 text-sm sm:text-base leading-relaxed text-gray-600 poppins-normal">
+            <p className="mt-5 text-sm sm:text-base leading-relaxed text-gray-600 text-justify poppins-medium">
               Designed to celebrate effortless elegance, every creation in our
               latest collection blends studio-grade performance with silky,
               skin-nourishing care. From luminous 24-hour foundations and

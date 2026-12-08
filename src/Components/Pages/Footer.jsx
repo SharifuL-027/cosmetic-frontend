@@ -1,6 +1,5 @@
-import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowRight, MapPin, Mail, Phone } from 'lucide-react';
+import { MapPin, Mail, Phone, ArrowUpRight } from 'lucide-react';
 
 // সোশ্যাল মিডিয়ার জন্য কাস্টম SVG আইকন
 const FacebookIcon = () => (
@@ -30,115 +29,156 @@ const YoutubeIcon = () => (
   </svg>
 );
 
+const collectionLinks = [
+  { label: 'All Collection', to: '/shop' },
+  { label: 'Face Makeup', to: '/shop?sub=Face' },
+  { label: 'Eye Cosmetics', to: '/shop?sub=Eyes' },
+  { label: 'Lip Products', to: '/shop?sub=Lips' },
+  { label: 'Skincare', to: '/shop?main=Skincare' },
+  { label: 'Tools & Accessories', to: `/shop?main=${encodeURIComponent('Tools & Accessories')}` },
+];
+
+const brandLinks = [
+  { label: 'Our Story', to: '/about' },
+  { label: 'Full Catalog', to: '/shop' },
+  { label: 'Foundation Range', to: '/shop?subChild=Foundation' },
+  { label: 'Cruelty-Free Promise', to: '/about' },
+  { label: 'Terms & Conditions', to: '/about' },
+  { label: 'Privacy Policy', to: '/about' },
+];
+
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="w-full bg-[#F9F9F9] text-black pt-14 sm:pt-20 pb-10 px-4 sm:px-6 lg:px-8 border-t-[6px] border-[#CB006B]">
+    <footer className="w-full bg-gradient-to-b from-[#FFF0F6] via-[#FCE4EC] to-[#FAD8E6] text-[#111111] pt-14 sm:pt-20 pb-10 px-4 sm:px-6 lg:px-8 border-t-[5px] border-[#f50083]">
       <div className="max-w-350 mx-auto">
         
-
         {/* Middle Section: Mobile 2-Column & Desktop 4-Column Responsive Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10 lg:gap-8 mb-12 sm:mb-16">
           
-          {/* Column 1: Brand (মোবাইলে ফুল উইডথ, ডেস্কটপে ১ কলাম) */}
+          {/* Column 1: Brand */}
           <div className="col-span-2 lg:col-span-1 flex flex-col">
-            <Link to="/" className="mb-2 inline-block hover:scale-105 transition-transform duration-300 origin-left">
-              <img 
-                src="https://res.cloudinary.com/wtbwxhmc/image/upload/v1792236384/Elegant_WBB_Beauty_Emblem-removebg-preview_yul9xd.png"
-                alt="WBB Logo" 
-                className="h-14 sm:h-16 md:h-20 w-auto object-contain" 
+            <Link
+              to="/"
+              className="mb-3 inline-block hover:scale-105 transition-transform duration-300 origin-left"
+            >
+              <img
+                src="https://res.cloudinary.com/wtbwxhmc/image/upload/v1794806098/Gemini_Generated_Image_sj045jsj045jsj04-removebg-preview_ybnkg5.png"
+                alt="White Birch Beauty Logo"
+                className="h-14 sm:h-16 md:h-20 w-auto object-contain"
               />
             </Link>
-            <p className="text-gray-600 text-xs sm:text-sm leading-relaxed mb-6 sm:mb-8 pr-2 sm:pr-4">
-              Empowering your everyday beauty. Discover high-quality, cruelty-free cosmetics designed to make you glow your own way.
+            <p className="text-gray-700 text-xs sm:text-sm poppins-normal leading-relaxed mb-6 sm:mb-8 pr-2 sm:pr-4">
+              Empowering your everyday beauty. Discover high-performance, cruelty-free cosmetics designed to make you glow your own way.
             </p>
+
             {/* Social Icons */}
-            <div className="flex items-center gap-4 sm:gap-5">
-              <a href="#" aria-label="Instagram" className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gray-200 text-black flex items-center justify-center hover:bg-[#CB006B] hover:text-white hover:-translate-y-1 transition-all duration-300">
-                <InstagramIcon />
-              </a>
-              <a href="#" aria-label="Facebook" className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gray-200 text-black flex items-center justify-center hover:bg-[#CB006B] hover:text-white hover:-translate-y-1 transition-all duration-300">
-                <FacebookIcon />
-              </a>
-              <a href="#" aria-label="Twitter" className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gray-200 text-black flex items-center justify-center hover:bg-[#CB006B] hover:text-white hover:-translate-y-1 transition-all duration-300">
-                <TwitterIcon />
-              </a>
-              <a href="#" aria-label="YouTube" className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gray-200 text-black flex items-center justify-center hover:bg-[#CB006B] hover:text-white hover:-translate-y-1 transition-all duration-300">
-                <YoutubeIcon />
-              </a>
+            <div className="flex items-center gap-3.5 sm:gap-4">
+              {[
+                { label: 'Instagram', icon: <InstagramIcon /> },
+                { label: 'Facebook', icon: <FacebookIcon /> },
+                { label: 'Twitter', icon: <TwitterIcon /> },
+                { label: 'YouTube', icon: <YoutubeIcon /> },
+              ].map((social) => (
+                <a
+                  key={social.label}
+                  href="#"
+                  aria-label={social.label}
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 border border-[#F5C2D7] text-[#111111] flex items-center justify-center shadow-2xs hover:bg-[#CB006B] hover:border-[#CB006B] hover:text-white hover:-translate-y-1 transition-all duration-300"
+                >
+                  {social.icon}
+                </a>
+              ))}
             </div>
           </div>
 
-          {/* Column 2: Shop (মোবাইলে বাম কলাম) */}
+          {/* Column 2: Collections */}
           <div className="col-span-1 flex flex-col">
-            <h4 className="text-base sm:text-lg font-black italic tracking-tighter uppercase mb-4 sm:mb-6 text-black font-['Arial_Black',sans-serif]">
-              Shop
+            <h4 className="text-sm sm:text-base poppins-bold-italic tracking-wider uppercase mb-4 sm:mb-6 text-black">
+              Collections
             </h4>
-            <ul className="space-y-3 sm:space-y-4">
-              {['New Arrivals', 'Face Makeup', 'Eye Cosmetics', 'Lip Products', 'Skincare', 'Tools & Accessories'].map((item) => (
-                <li key={item}>
-                  <Link to={`/shop?category=${item.toLowerCase()}`} className="text-gray-600 text-xs sm:text-sm font-medium hover:text-[#CB006B] hover:pl-1.5 transition-all duration-300 block">
-                    {item}
+            <ul className="space-y-3 sm:space-y-3.5">
+              {collectionLinks.map((item) => (
+                <li key={item.label}>
+                  <Link
+                    to={item.to}
+                    className="text-gray-700 text-xs sm:text-sm poppins-normal hover:text-[#CB006B] hover:pl-1.5 transition-all duration-300 block"
+                  >
+                    {item.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Column 3: Customer Care (মোবাইলে ডান কলাম — Shop-এর ঠিক পাশে) */}
+          {/* Column 3: The Brand */}
           <div className="col-span-1 flex flex-col">
-            <h4 className="text-base sm:text-lg font-black italic tracking-tighter uppercase mb-4 sm:mb-6 text-black font-['Arial_Black',sans-serif]">
-              Customer Care
+            <h4 className="text-sm sm:text-base poppins-bold-italic tracking-wider uppercase mb-4 sm:mb-6 text-black">
+              The Brand
             </h4>
-            <ul className="space-y-3 sm:space-y-4">
-              {['Track Order', 'Delivery & Shipping', 'Returns & Refunds', 'FAQs', 'Terms & Conditions', 'Privacy Policy'].map((item) => (
-                <li key={item}>
-                  <Link to="#" className="text-gray-600 text-xs sm:text-sm font-medium hover:text-[#CB006B] hover:pl-1.5 transition-all duration-300 block">
-                    {item}
+            <ul className="space-y-3 sm:space-y-3.5">
+              {brandLinks.map((item) => (
+                <li key={item.label}>
+                  <Link
+                    to={item.to}
+                    className="text-gray-700 text-xs sm:text-sm poppins-normal hover:text-[#CB006B] hover:pl-1.5 transition-all duration-300 block"
+                  >
+                    {item.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Column 4: Contact Us (মোবাইলে ফুল উইডথ, ডেস্কটপে ১ কলাম) */}
-          <div className="col-span-2 lg:col-span-1 flex flex-col pt-4 border-t border-gray-200 lg:pt-0 lg:border-t-0">
-            <h4 className="text-base sm:text-lg font-black italic tracking-tighter uppercase mb-4 sm:mb-6 text-black font-['Arial_Black',sans-serif]">
+          {/* Column 4: Get In Touch */}
+          <div className="col-span-2 lg:col-span-1 flex flex-col pt-5 border-t border-[#F4C2D7] lg:pt-0 lg:border-t-0">
+            <h4 className="text-sm sm:text-base poppins-bold-italic tracking-wider uppercase mb-4 sm:mb-6 text-black">
               Contact Us
             </h4>
-            <ul className="space-y-4 sm:space-y-5">
+            <ul className="space-y-4 sm:space-y-4">
               <li className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-[#CB006B] shrink-0 mt-0.5" />
-                <span className="text-gray-600 text-xs sm:text-sm leading-relaxed">
+                <span className="text-gray-700 text-xs sm:text-sm poppins-normal leading-relaxed">
                   123 Beauty Avenue,<br className="hidden lg:inline" /> London, UK, W1D 3QU
                 </span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-4 h-4 sm:w-5 sm:h-5 text-[#CB006B] shrink-0" />
-                <span className="text-gray-600 text-xs sm:text-sm">
+                <span className="text-gray-700 text-xs sm:text-sm poppins-normal">
                   +44 20 7123 4567
                 </span>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-[#CB006B] shrink-0" />
-                <a href="mailto:support@wbb.com" className="text-gray-600 text-xs sm:text-sm hover:text-[#CB006B] transition-colors">
-                  support@wbb.com
+                <a
+                  href="mailto:support@whitebirchbeauty.com"
+                  className="text-gray-700 text-xs sm:text-sm poppins-normal hover:text-[#CB006B] transition-colors"
+                >
+                  support@whitebirchbeauty.com
                 </a>
               </li>
             </ul>
+
+            <Link
+              to="/shop"
+              className="mt-6 inline-flex items-center justify-center gap-2 bg-black hover:bg-[#CB006B] text-white px-5 py-2.5 text-[11px] poppins-bold uppercase tracking-[0.18em] transition-colors duration-300 w-fit"
+            >
+              <span>Explore Lookbook</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
         </div>
 
         {/* Bottom Section: Copyright */}
-        <div className="flex flex-col md:flex-row justify-between items-center pt-6 sm:pt-8 border-t border-gray-200 gap-3 md:gap-0">
-          <p className="text-gray-500 text-xs sm:text-[13px] font-medium text-center md:text-left">
-            &copy; {currentYear} WBB Cosmetics. All rights reserved.
+        <div className="flex flex-col md:flex-row justify-between items-center pt-6 sm:pt-8 border-t border-[#F4C2D7] gap-3 md:gap-0">
+          <p className="text-gray-700 text-xs sm:text-[13px] poppins-medium text-center md:text-left">
+            &copy; {currentYear} White Birch Beauty. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <span className="text-gray-500 text-xs sm:text-[13px] font-medium hover:text-black cursor-pointer transition-colors">
-              Europe (EUR €)
+            <span className="text-[#CB006B] text-[11px] sm:text-xs poppins-bold uppercase tracking-[0.2em]">
+              Official Brand Showcase
             </span>
           </div>
         </div>
