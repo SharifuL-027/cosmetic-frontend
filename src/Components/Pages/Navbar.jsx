@@ -22,6 +22,8 @@ export default function Navbar() {
   const [user, setUser] = useState(null);
 
   const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const currentMainParam = searchParams.get('main');
 
   // রুট পরিবর্তন হলে সব ড্রপডাউন/মডাল বন্ধ করা
   useEffect(() => {
@@ -105,10 +107,16 @@ export default function Navbar() {
     });
   }, [searchQuery]);
 
+  // অ্যাক্টিভ রুট চেক হেল্পার
+  const isHomeActive = location.pathname === '/';
+  const isCatalogActive =
+    location.pathname === '/shop' && !location.search;
+  const isAboutActive = location.pathname === '/about';
+
   return (
     <>
-      {/* আগের অরিজিনাল পিংক অ্যানাউন্সমেন্ট বার */}
-      <div className="w-full bg-[#f50083] text-white text-[11px] sm:text-xs font-bold py-2.5 flex justify-center items-center tracking-[0.2em] relative z-40">
+      {/* Top Pink Announcement Bar */}
+      <div className="w-full bg-[#f50083] text-white text-[11px] sm:text-xs poppins-semibold py-2.5 flex justify-center items-center tracking-[0.18em] relative z-40">
         <Link to="/shop" className="uppercase hover:underline cursor-pointer">
           Explore Our Signature Collection
         </Link>
@@ -131,7 +139,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="p-2 -ml-2 text-black hover:text-[#C27B8A] transition-colors cursor-pointer"
+                className="p-2 -ml-2 text-black hover:text-[#CB006B] transition-colors cursor-pointer"
                 aria-label="Open Menu"
               >
                 <Menu className="w-6 h-6" />
@@ -152,142 +160,172 @@ export default function Navbar() {
               </Link>
             </div>
 
-            {/* Desktop Navigation Links */}
-            <div className="hidden lg:flex flex-1 justify-end h-full items-center gap-10">
+            {/* Desktop Navigation Links (Unified Poppins Typography) */}
+            <div className="hidden lg:flex flex-1 justify-end h-full items-center gap-9">
               <nav className="flex space-x-8 h-full items-center">
                 <Link
                   to="/"
-                  className="text-[13px] poppins-bold text-black hover:text-[#db5875] transition-colors tracking-widest uppercase"
+                  className={`text-[13px] poppins-bold uppercase tracking-wider transition-colors ${
+                    isHomeActive
+                      ? 'text-[#CB006B]'
+                      : 'text-black hover:text-[#CB006B]'
+                  }`}
                 >
                   Home
                 </Link>
 
-                {categories.map((category) => (
-                  <div
-                    key={category.name}
-                    className="h-full flex items-center cursor-pointer group relative"
-                    onMouseEnter={() => setActiveMenu(category.name)}
-                    onMouseLeave={() => setActiveMenu(null)}
-                  >
-                    <Link
-                      to={`/shop?main=${encodeURIComponent(category.name)}`}
-                      className="text-[13px] poppins-bold text-black group-hover:text-[#df5c78] transition-colors tracking-normal uppercase flex items-center gap-1"
+                {categories.map((category) => {
+                  const isCatActive =
+                    location.pathname === '/shop' &&
+                    currentMainParam?.toLowerCase() ===
+                      category.name.toLowerCase();
+
+                  return (
+                    <div
+                      key={category.name}
+                      className="h-full flex items-center cursor-pointer group relative"
+                      onMouseEnter={() => setActiveMenu(category.name)}
+                      onMouseLeave={() => setActiveMenu(null)}
                     >
-                      {category.name}
-                      {category.subCategories.length > 0 && (
-                        <ChevronDown className="w-4 h-4 transition-transform duration-300 group-hover:rotate-180" />
-                      )}
-                    </Link>
-
-                    {/* Mega Menu Dropdown */}
-                    <AnimatePresence>
-                      {activeMenu === category.name &&
-                        category.subCategories.length > 0 && (
-                          <motion.div
-                            initial={{ opacity: 0, y: 15 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: 15 }}
-                            transition={{ duration: 0.2, ease: 'easeOut' }}
-                            className="fixed left-0 right-0 top-full bg-white shadow-[0_10px_40px_rgba(0,0,0,0.08)] border-t-[3px] border-[#CB006B] py-10 z-50"
-                          >
-                            <div className="max-w-350 mx-auto px-8 grid grid-cols-12 gap-8">
-                              {/* Sub-categories Columns (8 cols) */}
-                              <div className="col-span-8 grid grid-cols-3 gap-8">
-                                {category.subCategories.map((sub) => (
-                                  <div key={sub.name} className="flex flex-col">
-                                    <Link
-                                      to={`/shop?main=${encodeURIComponent(
-                                        category.name
-                                      )}&sub=${encodeURIComponent(sub.name)}`}
-                                      className="text-sm font-black italic tracking-tight mb-4 uppercase poppins-semibold-italic border-b border-gray-100 pb-2 text-black hover:text-[#CB006B] transition-colors flex items-center justify-between w-full text-left"
-                                    >
-                                      <span>{sub.name}</span>
-                                      <ArrowUpRight className="w-3.5 h-3.5 opacity-50" />
-                                    </Link>
-
-                                    <ul className="space-y-3">
-                                      {sub.subChildren.map((child) => (
-                                        <li key={child}>
-                                          <Link
-                                            to={`/shop?main=${encodeURIComponent(
-                                              category.name
-                                            )}&sub=${encodeURIComponent(
-                                              sub.name
-                                            )}&subChild=${encodeURIComponent(child)}`}
-                                            className="text-[14px] poppins-normal text-gray-700 hover:text-[#da3d5f] hover:pl-2 transition-all duration-300 block"
-                                          >
-                                            {child}
-                                          </Link>
-                                        </li>
-                                      ))}
-                                    </ul>
-                                  </div>
-                                ))}
-                              </div>
-
-                              {/* Featured Product Spotlight Card (4 cols) */}
-                              {category.featuredProduct && (
-                                <div className="col-span-4 border-l border-gray-100 pl-8">
-                                  <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#CB006B] mb-3">
-                                    Featured in {category.name}
-                                  </p>
-                                  <Link
-                                    to={`/product/${category.featuredProduct._id}`}
-                                    className="group/card flex items-center gap-4 bg-[#F9F9F9] p-3 border border-gray-100 hover:border-gray-300 transition-colors"
-                                  >
-                                    <img
-                                      src={category.featuredProduct.image}
-                                      alt={category.featuredProduct.name}
-                                      className="w-20 h-20 object-cover bg-white shrink-0 group-hover/card:scale-105 transition-transform duration-300"
-                                    />
-                                    <div className="min-w-0">
-                                      <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400 block">
-                                        {category.featuredProduct.badge || 'Signature'}
-                                      </span>
-                                      <h4 className="text-xs font-bold text-black group-hover/card:text-[#CB006B] transition-colors line-clamp-2 mt-0.5">
-                                        {category.featuredProduct.name}
-                                      </h4>
-                                      <span className="text-[10px] font-bold uppercase tracking-wider text-black underline mt-2 inline-block">
-                                        Explore Product
-                                      </span>
-                                    </div>
-                                  </Link>
-                                </div>
-                              )}
-                            </div>
-                          </motion.div>
+                      <Link
+                        to={`/shop?main=${encodeURIComponent(category.name)}`}
+                        className={`text-[13px] poppins-bold uppercase tracking-wider transition-colors flex items-center gap-1 ${
+                          isCatActive
+                            ? 'text-[#CB006B]'
+                            : 'text-black group-hover:text-[#CB006B]'
+                        }`}
+                      >
+                        {category.name}
+                        {category.subCategories.length > 0 && (
+                          <ChevronDown className="w-4 h-4 transition-transform duration-300 group-hover:rotate-180" />
                         )}
-                    </AnimatePresence>
-                  </div>
-                ))}
+                      </Link>
+
+                      {/* Mega Menu Dropdown */}
+                      <AnimatePresence>
+                        {activeMenu === category.name &&
+                          category.subCategories.length > 0 && (
+                            <motion.div
+                              initial={{ opacity: 0, y: 15 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: 15 }}
+                              transition={{ duration: 0.2, ease: 'easeOut' }}
+                              className="fixed left-0 right-0 top-full bg-white shadow-[0_10px_40px_rgba(0,0,0,0.08)] border-t-[3px] border-[#CB006B] py-10 z-50"
+                            >
+                              <div className="max-w-350 mx-auto px-8 grid grid-cols-12 gap-8">
+                                {/* Sub-categories Columns (8 cols) */}
+                                <div className="col-span-8 grid grid-cols-3 gap-8">
+                                  {category.subCategories.map((sub) => (
+                                    <div key={sub.name} className="flex flex-col">
+                                      <Link
+                                        to={`/shop?main=${encodeURIComponent(
+                                          category.name
+                                        )}&sub=${encodeURIComponent(sub.name)}`}
+                                        className="text-[13px] poppins-bold tracking-wider mb-3.5 uppercase border-b border-gray-100 pb-2 text-black hover:text-[#CB006B] transition-colors flex items-center justify-between w-full text-left"
+                                      >
+                                        <span>{sub.name}</span>
+                                        <ArrowUpRight className="w-3.5 h-3.5 opacity-50" />
+                                      </Link>
+
+                                      <ul className="space-y-2.5">
+                                        {sub.subChildren.map((child) => (
+                                          <li key={child}>
+                                            <Link
+                                              to={`/shop?main=${encodeURIComponent(
+                                                category.name
+                                              )}&sub=${encodeURIComponent(
+                                                sub.name
+                                              )}&subChild=${encodeURIComponent(child)}`}
+                                              className="text-[13px] poppins-normal text-gray-700 hover:text-[#CB006B] hover:pl-1.5 transition-all duration-200 block"
+                                            >
+                                              {child}
+                                            </Link>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  ))}
+                                </div>
+
+                                {/* Featured Product Spotlight Card (4 cols) */}
+                                {category.featuredProduct && (
+                                  <div className="col-span-4 border-l border-gray-100 pl-8">
+                                    <p className="text-[10px] poppins-bold uppercase tracking-[0.2em] text-[#CB006B] mb-3">
+                                      Featured in {category.name}
+                                    </p>
+                                    <Link
+                                      to={`/product/${category.featuredProduct._id}`}
+                                      className="group/card flex items-center gap-4 bg-[#F9F9F9] p-3 border border-gray-100 hover:border-gray-300 transition-colors"
+                                    >
+                                      <img
+                                        src={category.featuredProduct.image}
+                                        alt={category.featuredProduct.name}
+                                        className="w-20 h-20 object-cover bg-white shrink-0 group-hover/card:scale-105 transition-transform duration-300"
+                                      />
+                                      <div className="min-w-0">
+                                        <span className="text-[9px] poppins-semibold uppercase tracking-widest text-gray-400 block">
+                                          {category.featuredProduct.badge || 'Signature'}
+                                        </span>
+                                        <h4 className="text-xs poppins-bold text-black group-hover/card:text-[#CB006B] transition-colors line-clamp-2 mt-0.5">
+                                          {category.featuredProduct.name}
+                                        </h4>
+                                        <span className="text-[10px] poppins-semibold uppercase tracking-wider text-black underline mt-2 inline-block">
+                                          Explore Product
+                                        </span>
+                                      </div>
+                                    </Link>
+                                  </div>
+                                )}
+                              </div>
+                            </motion.div>
+                          )}
+                      </AnimatePresence>
+                    </div>
+                  );
+                })}
 
                 <Link
                   to="/shop"
-                  className="text-[13px] poppins-bold text-[#CB006B] hover:text-black transition-colors tracking-widest uppercase"
+                  className={`text-[13px] poppins-bold uppercase tracking-wider transition-colors ${
+                    isCatalogActive
+                      ? 'text-[#CB006B]'
+                      : 'text-black hover:text-[#CB006B]'
+                  }`}
                 >
                   Catalog
+                </Link>
+
+                <Link
+                  to="/about"
+                  className={`text-[13px] poppins-bold uppercase tracking-wider transition-colors ${
+                    isAboutActive
+                      ? 'text-[#CB006B]'
+                      : 'text-black hover:text-[#CB006B]'
+                  }`}
+                >
+                  About
                 </Link>
               </nav>
 
               <div className="h-6 w-px bg-gray-200"></div>
 
               {/* Right Action Icons */}
-              <div className="flex items-center space-x-6">
+              <div className="flex items-center space-x-5">
                 <button
                   type="button"
                   onClick={() => setSearchOpen(!searchOpen)}
-                  className="text-black hover:text-[#C27B8A] hover:scale-110 transition-all duration-200 cursor-pointer"
+                  className="text-black hover:text-[#CB006B] hover:scale-110 transition-all duration-200 cursor-pointer"
                   aria-label="Search Products"
                 >
-                  <Search className="w-5 h-5 stroke-[1.5]" />
+                  <Search className="w-5 h-5 stroke-[1.6]" />
                 </button>
 
                 {user && (
                   <Link
                     to={user.role === 'admin' ? '/admin/dashboard' : '/profile'}
-                    className="text-black hover:text-[#C27B8A] hover:scale-110 transition-all duration-200"
+                    className="text-black hover:text-[#CB006B] hover:scale-110 transition-all duration-200"
                   >
-                    <User className="w-5 h-5 stroke-[1.5]" />
+                    <User className="w-5 h-5 stroke-[1.6]" />
                   </Link>
                 )}
               </div>
@@ -298,10 +336,10 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setSearchOpen(!searchOpen)}
-                className="text-black hover:text-[#C27B8A] transition-colors cursor-pointer"
+                className="text-black hover:text-[#CB006B] transition-colors cursor-pointer"
                 aria-label="Search Products"
               >
-                <Search className="w-5 h-5 stroke-[1.5]" />
+                <Search className="w-5 h-5 stroke-[1.6]" />
               </button>
             </div>
           </div>
@@ -326,13 +364,13 @@ export default function Navbar() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search foundation, eyeliner, lipgloss, roller..."
-                    className="w-full text-sm sm:text-base text-black placeholder-gray-400 focus:outline-none bg-transparent"
+                    className="w-full text-sm sm:text-base poppins-normal text-black placeholder-gray-400 focus:outline-none bg-transparent"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
-                      className="text-xs text-gray-400 hover:text-black mr-3 uppercase font-bold cursor-pointer"
+                      className="text-xs poppins-bold text-gray-400 hover:text-black mr-3 uppercase cursor-pointer"
                     >
                       Clear
                     </button>
@@ -348,14 +386,14 @@ export default function Navbar() {
 
                 {/* Live Search Results */}
                 <div className="mt-5">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-3">
+                  <p className="text-[10px] poppins-bold uppercase tracking-[0.2em] text-gray-400 mb-3">
                     {searchQuery.trim()
                       ? `Matching Products (${searchResults.length})`
                       : 'Popular in Showcase'}
                   </p>
 
                   {searchResults.length === 0 ? (
-                    <p className="text-xs text-gray-500 py-4">
+                    <p className="text-xs poppins-normal text-gray-500 py-4">
                       No products matched "{searchQuery}".
                     </p>
                   ) : (
@@ -374,10 +412,10 @@ export default function Navbar() {
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             />
                           </div>
-                          <span className="text-[9px] font-bold uppercase tracking-wider text-[#CB006B]">
+                          <span className="text-[9px] poppins-bold uppercase tracking-wider text-[#CB006B]">
                             {item.category?.sub || item.category?.main}
                           </span>
-                          <p className="text-xs font-bold text-black line-clamp-1 mt-0.5">
+                          <p className="text-xs poppins-semibold text-black line-clamp-1 mt-0.5">
                             {item.name}
                           </p>
                         </Link>
@@ -399,14 +437,16 @@ export default function Navbar() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: '-100%' }}
             transition={{ type: 'tween', duration: 0.3 }}
-            className="fixed inset-0 bg-white z-[60] lg:hidden flex flex-col"
+            className="fixed inset-0 bg-white z-60 lg:hidden flex flex-col"
           >
             <div className="flex justify-between items-center p-6 border-b border-gray-100">
-              <span className="text-3xl font-black italic tracking-tighter">WBB</span>
+              <span className="text-2xl poppins-bold-italic tracking-tight text-black">
+                WBB
+              </span>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-2 text-black hover:text-[#C27B8A] cursor-pointer"
+                className="p-2 text-black hover:text-[#CB006B] cursor-pointer"
               >
                 <X className="w-7 h-7" />
               </button>
@@ -416,20 +456,33 @@ export default function Navbar() {
               <Link
                 to="/"
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-xl font-bold text-black border-b border-gray-100 pb-4 uppercase tracking-wider hover:text-[#C27B8A] transition-colors"
+                className={`text-base poppins-bold border-b border-gray-100 pb-4 uppercase tracking-wider transition-colors ${
+                  isHomeActive
+                    ? 'text-[#CB006B]'
+                    : 'text-black hover:text-[#CB006B]'
+                }`}
               >
                 Home
               </Link>
 
               {categories.map((category) => {
                 const isExpanded = expandedMobileCat === category.name;
+                const isCatActive =
+                  location.pathname === '/shop' &&
+                  currentMainParam?.toLowerCase() ===
+                    category.name.toLowerCase();
+
                 return (
                   <div key={category.name} className="border-b border-gray-100 pb-3">
                     <div className="flex justify-between items-center">
                       <Link
                         to={`/shop?main=${encodeURIComponent(category.name)}`}
                         onClick={() => setMobileMenuOpen(false)}
-                        className="text-xl font-bold text-black uppercase tracking-wider hover:text-[#C27B8A] transition-colors"
+                        className={`text-base poppins-bold uppercase tracking-wider transition-colors ${
+                          isCatActive
+                            ? 'text-[#CB006B]'
+                            : 'text-black hover:text-[#CB006B]'
+                        }`}
                       >
                         {category.name}
                       </Link>
@@ -466,7 +519,7 @@ export default function Navbar() {
                                   category.name
                                 )}&sub=${encodeURIComponent(sub.name)}`}
                                 onClick={() => setMobileMenuOpen(false)}
-                                className="text-xs font-black uppercase tracking-wider text-[#CB006B] block mb-1"
+                                className="text-xs poppins-bold uppercase tracking-wider text-[#CB006B] block mb-1"
                               >
                                 {sub.name}
                               </Link>
@@ -480,7 +533,7 @@ export default function Navbar() {
                                       sub.name
                                     )}&subChild=${encodeURIComponent(child)}`}
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className="block text-xs text-gray-600 hover:text-black py-0.5"
+                                    className="block text-xs poppins-normal text-gray-600 hover:text-black py-0.5"
                                   >
                                     {child}
                                   </Link>
@@ -498,9 +551,25 @@ export default function Navbar() {
               <Link
                 to="/shop"
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-xl font-bold text-[#CB006B] border-b border-gray-100 pb-4 uppercase tracking-wider flex justify-between items-center"
+                className={`text-base poppins-bold border-b border-gray-100 pb-4 uppercase tracking-wider flex justify-between items-center transition-colors ${
+                  isCatalogActive
+                    ? 'text-[#CB006B]'
+                    : 'text-black hover:text-[#CB006B]'
+                }`}
               >
-                All Products <ChevronDown className="w-5 h-5 text-[#CB006B] -rotate-90" />
+                All Products <ChevronDown className="w-5 h-5 text-gray-400 -rotate-90" />
+              </Link>
+
+              <Link
+                to="/about"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`text-base poppins-bold border-b border-gray-100 pb-4 uppercase tracking-wider flex justify-between items-center transition-colors ${
+                  isAboutActive
+                    ? 'text-[#CB006B]'
+                    : 'text-black hover:text-[#CB006B]'
+                }`}
+              >
+                About <ChevronDown className="w-5 h-5 text-gray-400 -rotate-90" />
               </Link>
             </div>
 
@@ -509,7 +578,7 @@ export default function Navbar() {
                 <Link
                   to={user.role === 'admin' ? '/admin/dashboard' : '/profile'}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-3 text-black font-bold uppercase tracking-widest text-sm"
+                  className="flex items-center gap-3 text-black poppins-bold uppercase tracking-widest text-xs"
                 >
                   <UserCircle className="w-6 h-6 text-[#CB006B]" />
                   {user.role === 'admin' ? 'Admin Panel' : 'My Account'}
