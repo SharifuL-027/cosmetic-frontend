@@ -69,15 +69,6 @@ export default function ReviewSection() {
         
         {/* Header & Rating Summary */}
         <div className="flex flex-col items-center text-center mb-16">
-          <motion.span 
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-[#CB006B] text-xs sm:text-sm poppins-bold tracking-[0.25em] uppercase mb-3 flex items-center gap-2"
-          >
-            <Sparkles className="w-4 h-4" />
-            Client Testimonials
-          </motion.span>
           
           <motion.h2 
             initial={{ opacity: 0, y: 15 }}
