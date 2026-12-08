@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { productsData } from '../../data/products';
 
 const defaultCategories = [
   {
@@ -23,7 +24,7 @@ const defaultCategories = [
     id: 3,
     title: 'Face',
     defaultQuery: '?sub=Face',
-    // Skincare-এর ভেতরের Face (যেমন: Face Roller) যেন মেকআপের Face কার্ডে না আসে
+    // Skincare-এর ভেতরের Face (যেমন: Facial Roller) যেন মেকআপের Face কার্ডে না আসে
     excludeMain: ['skincare', 'skin care'],
     keywords: ['face', 'foundation', 'concealer', 'blush', 'primer', 'powder', 'highlighter', 'contour'],
     defaultImage: 'https://res.cloudinary.com/wtbwxhmc/image/upload/v1793166532/image.png_3065c075_2K_twbbgn.jpg',
@@ -39,73 +40,46 @@ const defaultCategories = [
 ];
 
 export default function CategoryShowcase() {
-  const [categoryCards, setCategoryCards] = useState(
-    defaultCategories.map((cat) => ({
-      ...cat,
-      image: cat.defaultImage,
-      query: cat.defaultQuery,
-    }))
-  );
+  const categoryCards = useMemo(() => {
+    const usedProductIds = new Set();
 
-  useEffect(() => {
-    const fetchDynamicCategoryImages = async () => {
-      try {
-        const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-        const response = await fetch(`${apiUrl}/products`);
-        if (!response.ok) return;
+    return defaultCategories.map((cat) => {
+      const matchedProduct = productsData.find((p) => {
+        if (usedProductIds.has(p._id)) return false;
 
-        const data = await response.json();
-        const productsList = Array.isArray(data) ? data : data.products || [];
+        const mainCat = (p.category?.main || '').toLowerCase().trim();
+        if (cat.excludeMain.includes(mainCat)) return false;
 
-        // একই প্রোডাক্ট যেন একাধিক কার্ডে ডুপ্লিকেট না হয় তা ট্র্যাক করার জন্য
-        const usedProductIds = new Set();
+        const catText =
+          typeof p.category === 'object' && p.category !== null
+            ? Object.values(p.category).filter(Boolean).join(' ')
+            : String(p.category || '');
 
-        const updatedCards = defaultCategories.map((cat) => {
-          const matchedProduct = productsList.find((p) => {
-            if (usedProductIds.has(p._id)) return false;
+        const searchableText = `${catText} ${p.name || ''}`.toLowerCase();
+        return cat.keywords.some((kw) => searchableText.includes(kw));
+      });
 
-            const mainCat = (p.category?.main || '').toLowerCase().trim();
-            // যদি এই কার্ডের জন্য ওই Main Category নিষিদ্ধ (exclude) থাকে, তবে বাদ দেবে
-            if (cat.excludeMain.includes(mainCat)) return false;
-
-            const catText =
-              typeof p.category === 'object' && p.category !== null
-                ? Object.values(p.category).filter(Boolean).join(' ')
-                : String(p.category || '');
-
-            const searchableText = `${catText} ${p.name || ''}`.toLowerCase();
-            return cat.keywords.some((kw) => searchableText.includes(kw));
-          });
-
-          if (matchedProduct?._id) {
-            usedProductIds.add(matchedProduct._id);
-          }
-
-          let dynamicQuery = cat.defaultQuery;
-          if (matchedProduct?.category) {
-            if (cat.title === 'Skincare' && matchedProduct.category.main) {
-              dynamicQuery = `?main=${encodeURIComponent(matchedProduct.category.main)}`;
-            } else if (matchedProduct.category.sub) {
-              dynamicQuery = `?sub=${encodeURIComponent(matchedProduct.category.sub)}`;
-            } else if (matchedProduct.category.main) {
-              dynamicQuery = `?main=${encodeURIComponent(matchedProduct.category.main)}`;
-            }
-          }
-
-          return {
-            ...cat,
-            image: matchedProduct?.image || matchedProduct?.images?.[0] || cat.defaultImage,
-            query: dynamicQuery,
-          };
-        });
-
-        setCategoryCards(updatedCards);
-      } catch (error) {
-        console.error('Error loading dynamic category images:', error);
+      if (matchedProduct?._id) {
+        usedProductIds.add(matchedProduct._id);
       }
-    };
 
-    fetchDynamicCategoryImages();
+      let dynamicQuery = cat.defaultQuery;
+      if (matchedProduct?.category) {
+        if (cat.title === 'Skincare' && matchedProduct.category.main) {
+          dynamicQuery = `?main=${encodeURIComponent(matchedProduct.category.main)}`;
+        } else if (matchedProduct.category.sub) {
+          dynamicQuery = `?sub=${encodeURIComponent(matchedProduct.category.sub)}`;
+        } else if (matchedProduct.category.main) {
+          dynamicQuery = `?main=${encodeURIComponent(matchedProduct.category.main)}`;
+        }
+      }
+
+      return {
+        ...cat,
+        image: matchedProduct?.image || matchedProduct?.images?.[0] || cat.defaultImage,
+        query: dynamicQuery,
+      };
+    });
   }, []);
 
   return (
@@ -119,7 +93,7 @@ export default function CategoryShowcase() {
             viewport={{ once: true }}
             className="text-3xl md:text-4xl poppins-bold-italic tracking-tighter uppercase text-black"
           >
-            Shop By <span className="text-[#CB006B]">Category</span>
+            Explore By <span className="text-[#CB006B]">Category</span>
           </motion.h2>
         </div>
 

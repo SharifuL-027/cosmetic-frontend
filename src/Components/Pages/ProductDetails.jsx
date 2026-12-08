@@ -7,40 +7,52 @@ import {
   ChevronDown,
   ZoomIn,
   Heart,
-  ShoppingBag,
-  Minus,
-  Plus,
   Star,
   Sparkles,
-  Loader2,
   X,
-  Award
+  Award,
+  MessageSquare,
+  CheckCircle2,
+  Eye
 } from 'lucide-react';
-import { useCart } from '../../context/CartContext'; // আপনার প্রজেক্টের সঠিক পাথ অনুযায়ী দিন (যেমন: ../context/CartContext বা ../../context/CartContext)
+import { productsData } from '../../data/products';
 
 export default function ProductDetails() {
   const { id } = useParams();
-  const { addToCart } = useCart() || {};
 
-  const [product, setProduct] = useState(null);
-  const [relatedProducts, setRelatedProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  // হার্ডকোডেড ডেটা থেকে প্রোডাক্ট খোঁজা
+  const product = productsData.find((item) => item._id === id) || null;
+
+  // রিলেটেড প্রোডাক্ট (একই ক্যাটাগরিকে প্রাধান্য দিয়ে সর্বোচ্চ ৪টি)
+  const relatedProducts = product
+    ? (() => {
+        const others = productsData.filter((item) => item._id !== product._id);
+        const sameCat = others.filter(
+          (item) => item.category?.main === product.category?.main
+        );
+        const combined = [...sameCat, ...others.filter((o) => !sameCat.includes(o))];
+        return combined.slice(0, 4);
+      })()
+    : [];
 
   // গ্যালারি এবং প্রোডাক্ট সিলেকশন স্টেট
   const [activeImgIndex, setActiveImgIndex] = useState(0);
   const [selectedShade, setSelectedShade] = useState('');
-  const [quantity, setQuantity] = useState(1);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-  const [addedFeedback, setAddedFeedback] = useState(false);
+
+  // ইনকোয়ারি মডাল স্টেট
+  const [isInquiryOpen, setIsInquiryOpen] = useState(false);
+  const [inquirySent, setInquirySent] = useState(false);
+  const [inquiryForm, setInquiryForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    message: ''
+  });
 
   // অ্যাকর্ডিয়ন স্টেট
   const [openAccordion, setOpenAccordion] = useState('description');
-
-  // Frequently Bought Together বান্ডেল স্টেট
-  const [bundleChecked, setBundleChecked] = useState({ main: true, companion: true });
-  const [bundleAdded, setBundleAdded] = useState(false);
 
   // রিভিউ ও প্রশ্নোত্তর স্টেট
   const [hoverRating, setHoverRating] = useState(0);
@@ -53,7 +65,7 @@ export default function ProductDetails() {
       name: 'Nusrat Jahan',
       rating: 5,
       date: '2 days ago',
-      comment: 'Packaging and quality both feel super luxurious! Totally worth every euro.'
+      comment: 'Packaging and texture both feel ultra-luxurious! Truly signature quality.'
     }
   ]);
 
@@ -67,81 +79,39 @@ export default function ProductDetails() {
     }
   ]);
 
-  // ১. প্রোডাক্ট ও রিলেটেড প্রোডাক্ট লোড করা
+  // প্রোডাক্ট পরিবর্তন হলে স্টেট রিসেট ও ডিফল্ট শেড সেট করা
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    setActiveImgIndex(0);
+    setIsInquiryOpen(false);
+    setInquirySent(false);
 
-    const fetchProductData = async () => {
-      setLoading(true);
-      setError('');
-      try {
-        const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-        const [prodRes, allRes] = await Promise.all([
-          fetch(`${apiUrl}/products/${id}`),
-          fetch(`${apiUrl}/products`)
-        ]);
+    if (product?.shades && product.shades.length > 0) {
+      const firstShade = product.shades[0];
+      setSelectedShade(
+        typeof firstShade === 'object' && firstShade !== null
+          ? firstShade.name
+          : firstShade
+      );
+    } else {
+      setSelectedShade('');
+    }
+  }, [id, product]);
 
-        const prodData = await prodRes.json();
-        if (!prodRes.ok) throw new Error(prodData.message || 'Product not found');
-
-        setProduct(prodData);
-        setActiveImgIndex(0);
-        setQuantity(1);
-        setBundleChecked({ main: true, companion: true });
-
-        // ডিফল্ট শেড সেট করা (অবজেক্ট বা স্ট্রিং দুইটাই সাপোর্ট করবে)
-        if (prodData.shades && prodData.shades.length > 0) {
-          const firstShade = prodData.shades[0];
-          setSelectedShade(
-            typeof firstShade === 'object' && firstShade !== null
-              ? firstShade.name
-              : firstShade
-          );
-        } else {
-          setSelectedShade('');
-        }
-
-        if (allRes.ok) {
-          const allData = await allRes.json();
-          const others = allData.filter((item) => item._id !== prodData._id);
-          const sameCat = others.filter(
-            (item) => item.category?.main === prodData.category?.main
-          );
-          setRelatedProducts((sameCat.length >= 4 ? sameCat : others).slice(0, 4));
-        }
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProductData();
-  }, [id]);
-
-  if (loading) {
-    return (
-      <div className="min-h-[75vh] flex flex-col items-center justify-center bg-white">
-        <Loader2 className="w-8 h-8 animate-spin text-[#CB006B]" />
-        <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-gray-400 mt-3">
-          Loading Product...
-        </p>
-      </div>
-    );
-  }
-
-  if (error || !product) {
+  if (!product) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center">
         <h2 className="text-xl font-black uppercase tracking-widest text-black mb-2">
           Product Not Found
         </h2>
-        <p className="text-sm text-gray-500 mb-6">{error}</p>
+        <p className="text-sm text-gray-500 mb-6">
+          The product you are looking for is not available in our showcase.
+        </p>
         <Link
           to="/shop"
           className="bg-black hover:bg-[#CB006B] text-white px-8 py-3 text-xs font-bold uppercase tracking-widest transition-colors"
         >
-          Back to Shop
+          Explore Collection
         </Link>
       </div>
     );
@@ -165,38 +135,25 @@ export default function ProductDetails() {
     );
   };
 
-  // সিঙ্গেল প্রোডাক্ট কার্টে যোগ করা
-  const handleAddToBag = () => {
-    if (!addToCart) return;
-    addToCart(
-      {
-        ...product,
-        selectedShade: selectedShade || null
-      },
-      quantity
-    );
-    setAddedFeedback(true);
-    setTimeout(() => setAddedFeedback(false), 1800);
+  // ইনকোয়ারি মডাল ওপেন করা
+  const openProductInquiry = () => {
+    const shadeText = selectedShade ? ` (Shade/Variant: ${selectedShade})` : '';
+    setInquiryForm((prev) => ({
+      ...prev,
+      message: `Hello White Birch Beauty, I would like to know more details about "${product.name}"${shadeText}.`
+    }));
+    setInquirySent(false);
+    setIsInquiryOpen(true);
   };
 
-  // Frequently Bought Together বান্ডেল হিসাব ও কার্টে যোগ
-  const companionProduct = relatedProducts[0] || null;
-  const bundleTotal =
-    (bundleChecked.main ? Number(product.price) : 0) +
-    (companionProduct && bundleChecked.companion
-      ? Number(companionProduct.price)
-      : 0);
-
-  const handleAddBundleToBag = () => {
-    if (!addToCart) return;
-    if (bundleChecked.main) {
-      addToCart({ ...product, selectedShade: selectedShade || null }, 1);
-    }
-    if (companionProduct && bundleChecked.companion) {
-      addToCart(companionProduct, 1);
-    }
-    setBundleAdded(true);
-    setTimeout(() => setBundleAdded(false), 1800);
+  const handleInquirySubmit = (e) => {
+    e.preventDefault();
+    setInquirySent(true);
+    setTimeout(() => {
+      setIsInquiryOpen(false);
+      setInquirySent(false);
+      setInquiryForm({ name: '', email: '', phone: '', message: '' });
+    }, 1800);
   };
 
   // নতুন রিভিউ সাবমিট
@@ -206,7 +163,7 @@ export default function ProductDetails() {
     setReviewsList((prev) => [
       {
         id: Date.now(),
-        name: reviewerName.trim() || 'Verified Buyer',
+        name: reviewerName.trim() || 'Beauty Enthusiast',
         rating: selectedRating,
         date: 'Just now',
         comment: reviewText.trim()
@@ -240,7 +197,7 @@ export default function ProductDetails() {
       title: 'Why We Love It',
       content:
         product.whyWeLoveIt ||
-        'Curated by White Birch Beauty for its high-performance formula, velvety finish, and effortless luxury experience that elevates your daily beauty ritual.'
+        'Curated by White Birch Beauty for its high-performance formula, velvety finish, and effortless luxury experience.'
     },
     {
       id: 'description',
@@ -254,14 +211,14 @@ export default function ProductDetails() {
       title: 'Ingredients',
       content:
         product.ingredients ||
-        'Aqua (Water), Glycerin, Botanical Extracts, Vitamin E (Tocopherol), Natural Mineral Pigments. Paraben-free, sulfate-free, and 100% cruelty-free.'
+        'Aqua (Water), Glycerin, Botanical Extracts, Vitamin E, Natural Mineral Pigments. Paraben-free and 100% cruelty-free.'
     },
     {
       id: 'how-to-use',
       title: 'How To Use',
       content:
         product.howToUse ||
-        'Apply gently onto clean, prepped skin or lips using fingertips or a precision brush. Layer gradually to build your desired intensity.'
+        'Apply gently onto clean, prepped skin or lips using fingertips or a precision brush.'
     }
   ];
 
@@ -281,12 +238,17 @@ export default function ProductDetails() {
           </Link>
           <span>/</span>
           <Link to="/shop" className="hover:text-black transition-colors">
-            {product.category?.main || 'Shop'}
+            {product.category?.main || 'Collection'}
           </Link>
           {product.category?.sub && (
             <>
               <span>/</span>
-              <span className="hover:text-black">{product.category.sub}</span>
+              <Link
+                to={`/shop?sub=${encodeURIComponent(product.category.sub)}`}
+                className="hover:text-black transition-colors"
+              >
+                {product.category.sub}
+              </Link>
             </>
           )}
           <span>/</span>
@@ -296,11 +258,11 @@ export default function ProductDetails() {
         </nav>
       </div>
 
-      {/* ১. মেইন প্রোডাক্ট সেকশন */}
+      {/* ১. মেইন প্রোডাক্ট শোকেস সেকশন */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           
-          {/* বাম কলাম (৭ কলাম) */}
+          {/* বাম কলাম: গ্যালারি, কোয়ালিটি ট্যাগ ও অ্যাকর্ডিয়ন (৭ কলাম) */}
           <div className="lg:col-span-7">
             <div className="relative w-full aspect-[4/3] sm:aspect-[16/13] bg-[#F7F7F7] border border-gray-200 overflow-hidden group">
               <AnimatePresence mode="wait">
@@ -327,7 +289,7 @@ export default function ProductDetails() {
                   <button
                     type="button"
                     onClick={handlePrevImage}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 hover:bg-black hover:text-white text-black border border-gray-200 flex items-center justify-center transition-colors shadow-sm"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 hover:bg-black hover:text-white text-black border border-gray-200 flex items-center justify-center transition-colors shadow-sm cursor-pointer"
                     aria-label="Previous image"
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -335,7 +297,7 @@ export default function ProductDetails() {
                   <button
                     type="button"
                     onClick={handleNextImage}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 hover:bg-black hover:text-white text-black border border-gray-200 flex items-center justify-center transition-colors shadow-sm"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 hover:bg-black hover:text-white text-black border border-gray-200 flex items-center justify-center transition-colors shadow-sm cursor-pointer"
                     aria-label="Next image"
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -346,13 +308,14 @@ export default function ProductDetails() {
               <button
                 type="button"
                 onClick={() => setIsLightboxOpen(true)}
-                className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white hover:bg-black hover:text-white text-black border border-gray-200 flex items-center justify-center shadow-sm transition-colors"
+                className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white hover:bg-black hover:text-white text-black border border-gray-200 flex items-center justify-center shadow-sm transition-colors cursor-pointer"
                 title="Zoom Image"
               >
                 <ZoomIn className="w-4 h-4" />
               </button>
             </div>
 
+            {/* থাম্বনেইল গ্যালারি */}
             {galleryImages.length > 1 && (
               <div className="flex items-center gap-2.5 mt-3 overflow-x-auto pb-1">
                 {galleryImages.map((imgUrl, idx) => (
@@ -360,7 +323,7 @@ export default function ProductDetails() {
                     key={idx}
                     type="button"
                     onClick={() => setActiveImgIndex(idx)}
-                    className={`w-16 h-16 sm:w-20 sm:h-20 shrink-0 border-2 overflow-hidden bg-[#F7F7F7] transition-all ${
+                    className={`w-16 h-16 sm:w-20 sm:h-20 shrink-0 border-2 overflow-hidden bg-[#F7F7F7] transition-all cursor-pointer ${
                       activeImgIndex === idx
                         ? 'border-black opacity-100'
                         : 'border-gray-200 opacity-65 hover:opacity-100'
@@ -376,6 +339,7 @@ export default function ProductDetails() {
               </div>
             )}
 
+            {/* কোয়ালিটি হাইলাইট ট্যাগস */}
             <div className="mt-5 pt-4 border-t border-gray-100">
               <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-2.5 flex items-center gap-1.5">
                 <Award className="w-3.5 h-3.5 text-[#CB006B]" /> WBB Quality Assurance
@@ -392,6 +356,7 @@ export default function ProductDetails() {
               </div>
             </div>
 
+            {/* প্রোডাক্ট ডিটেইলস ৪টি অ্যাকর্ডিয়ন */}
             <div className="mt-8 border-t border-gray-200 divide-y divide-gray-200">
               {accordions.map((acc) => {
                 const isOpen = openAccordion === acc.id;
@@ -400,7 +365,7 @@ export default function ProductDetails() {
                     <button
                       type="button"
                       onClick={() => setOpenAccordion(isOpen ? '' : acc.id)}
-                      className="w-full py-4 flex items-center justify-between text-left hover:text-[#CB006B] transition-colors"
+                      className="w-full py-4 flex items-center justify-between text-left hover:text-[#CB006B] transition-colors cursor-pointer"
                     >
                       <span className="text-sm font-bold text-black tracking-wide">
                         {acc.title}
@@ -432,58 +397,54 @@ export default function ProductDetails() {
             </div>
           </div>
 
-          {/* ডান কলাম (৫ কলাম) */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+          {/* ডান কলাম: ব্র্যান্ড স্টোরি, শেড এক্সপ্লোরার ও ইনকোয়ারি CTA (৫ কলাম) */}
+          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-1">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#CB006B] mb-1.5">
                 {product.category?.sub || product.category?.main || 'White Birch Beauty'}
               </p>
-              <h1 className="text-2xl sm:text-[26px] font-bold text-black leading-snug">
+              <h1 className="text-2xl sm:text-[28px] font-bold text-black leading-snug">
                 {product.name}
               </h1>
 
-              <div className="flex items-center gap-2 mt-2">
+              <div className="flex items-center gap-2 mt-2.5">
                 <div className="flex items-center text-black">
                   {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`w-3.5 h-3.5 ${
-                        i < Math.round(product.rating || 5)
-                          ? 'fill-black text-black'
-                          : 'text-gray-300'
-                      }`}
-                    />
+                    <Star key={i} className="w-3.5 h-3.5 fill-black text-black" />
                   ))}
                 </div>
                 <span className="text-xs text-gray-500">
-                  ({reviewsList.length} Reviews)
+                  ({reviewsList.length} Community Reviews)
                 </span>
               </div>
 
-              <p className="text-2xl font-black text-black mt-3">
-                €{Number(product.price).toFixed(2)}
+              {/* সংক্ষিপ্ত ব্র্যান্ড হাইলাইট সামারি */}
+              <p className="text-sm text-gray-600 leading-relaxed mt-4">
+                {product.whyWeLoveIt}
               </p>
             </div>
 
-            <div className="bg-[#F6F5F3] border border-gray-200 p-3.5 flex items-start justify-between gap-3">
+            {/* ব্র্যান্ড এক্সক্লুসিভ নোট বক্স */}
+            <div className="bg-[#F6F5F3] border border-gray-200 p-4 flex items-start gap-3">
+              <Sparkles className="w-4 h-4 text-[#CB006B] shrink-0 mt-0.5" />
               <div>
-                <p className="text-xs font-bold text-black flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#CB006B]" /> WBB Beauty Rewards
+                <p className="text-xs font-bold text-black uppercase tracking-wider">
+                  White Birch Beauty Signature Edition
                 </p>
-                <p className="text-[11px] text-gray-600 mt-0.5">
-                  Earn <strong>{Math.round(Number(product.price) * 10)} points</strong> with this purchase & unlock exclusive gifts.
+                <p className="text-[11px] text-gray-600 mt-1 leading-relaxed">
+                  Formulated to professional artistry standards. Explore available shades below or connect with our team for wholesale & product inquiries.
                 </p>
               </div>
-              <ChevronRight className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
             </div>
 
-            {/* শেড সিলেক্টর (কালারের নাম ও সোয়াচসহ — অবজেক্ট ও স্ট্রিং উভয় সাপোর্ট) */}
+            {/* শেড / ভ্যারিয়েন্ট এক্সপ্লোরার */}
             {product.shades && product.shades.length > 0 && (
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-700 mb-2.5">
-                  Shade: <span className="text-black">{selectedShade}</span>
+              <div className="pt-1">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-700 mb-3">
+                  Selected Shade / Variant:{' '}
+                  <span className="text-black font-black">{selectedShade}</span>
                 </p>
-                <div className="flex flex-wrap gap-2.5">
+                <div className="flex flex-wrap gap-3">
                   {product.shades.map((shadeItem, idx) => {
                     const isObj = typeof shadeItem === 'object' && shadeItem !== null;
                     const name = isObj ? shadeItem.name : String(shadeItem);
@@ -500,9 +461,9 @@ export default function ProductDetails() {
                         type="button"
                         onClick={() => setSelectedShade(name)}
                         style={{ backgroundColor: colorCode }}
-                        className={`w-8 h-8 rounded-full border transition-transform ${
+                        className={`w-9 h-9 rounded-full border transition-transform cursor-pointer ${
                           isActive
-                            ? 'ring-2 ring-offset-2 ring-black scale-105 border-white'
+                            ? 'ring-2 ring-offset-2 ring-black scale-110 border-white'
                             : 'border-gray-300 hover:scale-105'
                         }`}
                         title={name}
@@ -513,7 +474,7 @@ export default function ProductDetails() {
                         key={idx}
                         type="button"
                         onClick={() => setSelectedShade(name)}
-                        className={`px-3.5 py-1.5 text-xs font-medium border transition-colors ${
+                        className={`px-3.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
                           isActive
                             ? 'border-black bg-black text-white'
                             : 'border-gray-300 text-gray-700 hover:border-black'
@@ -527,50 +488,27 @@ export default function ProductDetails() {
               </div>
             )}
 
-            <div>
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-600 mb-2">
-                QUANTITY:
-              </label>
-              <div className="inline-flex items-center border border-gray-300 bg-white">
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="w-10 h-10 flex items-center justify-center text-gray-600 hover:text-black transition-colors"
-                >
-                  <Minus className="w-3.5 h-3.5" />
-                </button>
-                <span className="w-12 text-center text-xs font-bold">
-                  {quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => q + 1)}
-                  className="w-10 h-10 flex items-center justify-center text-gray-600 hover:text-black transition-colors"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-stretch gap-2.5 pt-1">
+            {/* প্রোডাক্ট ইনকোয়ারি ও উইশলিস্ট বাটন */}
+            <div className="flex items-stretch gap-2.5 pt-2">
               <button
                 type="button"
-                onClick={handleAddToBag}
+                onClick={openProductInquiry}
                 className="flex-1 bg-[#111111] hover:bg-[#CB006B] text-white h-12 px-6 text-xs font-bold uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <ShoppingBag className="w-4 h-4" />
-                {addedFeedback ? 'ADDED TO BAG ✓' : 'ADD TO BAG'}
+                <MessageSquare className="w-4 h-4" />
+                INQUIRE ABOUT THIS PRODUCT
               </button>
 
               <button
                 type="button"
                 onClick={() => setIsWishlisted(!isWishlisted)}
-                className={`w-12 h-12 border flex items-center justify-center transition-colors ${
+                className={`w-12 h-12 border flex items-center justify-center transition-colors cursor-pointer ${
                   isWishlisted
                     ? 'border-[#CB006B] text-[#CB006B] bg-[#CB006B]/5'
                     : 'border-gray-300 text-black hover:border-black'
                 }`}
-                aria-label="Add to Wishlist"
+                aria-label="Save to Favorites"
+                title="Save to Favorites"
               >
                 <Heart
                   className={`w-4 h-4 ${isWishlisted ? 'fill-[#CB006B]' : ''}`}
@@ -578,114 +516,23 @@ export default function ProductDetails() {
               </button>
             </div>
 
-            <p className="text-xs text-gray-600 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-green-600 inline-block" />
-              In stock, ready to be shipped within 24 hours
-            </p>
+            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+              <span>Category: {product.category?.subChild || product.category?.sub}</span>
+              <Link
+                to="/shop"
+                className="font-bold uppercase tracking-wider text-black hover:text-[#CB006B] underline"
+              >
+                View Full Catalog
+              </Link>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* ২. FREQUENTLY BOUGHT TOGETHER বান্ডেল সেকশন */}
-      {companionProduct && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20 pt-12 border-t border-gray-200">
-          <h2 className="text-base font-bold text-black mb-6">
-            Frequently Bought Together
-          </h2>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 border border-gray-200 divide-y divide-gray-200 bg-white">
-              <div className="p-4 flex items-center gap-4">
-                <input
-                  type="checkbox"
-                  checked={bundleChecked.main}
-                  onChange={(e) =>
-                    setBundleChecked((prev) => ({ ...prev, main: e.target.checked }))
-                  }
-                  className="w-4 h-4 accent-black cursor-pointer"
-                />
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="w-16 h-16 object-cover border border-gray-100 bg-gray-50 shrink-0"
-                />
-                <div className="flex-1 min-w-0">
-                  <p className="text-[11px] font-bold text-gray-400 uppercase">
-                    This Item
-                  </p>
-                  <p className="text-xs font-bold text-black truncate">
-                    {product.name}
-                  </p>
-                  <p className="text-xs font-black text-black mt-1">
-                    €{Number(product.price).toFixed(2)}
-                  </p>
-                </div>
-              </div>
-
-              <div className="relative">
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-white border border-gray-300 flex items-center justify-center text-xs font-bold text-gray-600">
-                  +
-                </span>
-              </div>
-
-              <div className="p-4 flex items-center gap-4 bg-[#FAFAFA]">
-                <input
-                  type="checkbox"
-                  checked={bundleChecked.companion}
-                  onChange={(e) =>
-                    setBundleChecked((prev) => ({
-                      ...prev,
-                      companion: e.target.checked
-                    }))
-                  }
-                  className="w-4 h-4 accent-black cursor-pointer"
-                />
-                <Link to={`/product/${companionProduct._id}`} className="shrink-0">
-                  <img
-                    src={companionProduct.image}
-                    alt={companionProduct.name}
-                    className="w-16 h-16 object-cover border border-gray-100 bg-white"
-                  />
-                </Link>
-                <div className="flex-1 min-w-0">
-                  <p className="text-[11px] font-bold text-gray-400 uppercase">
-                    Recommended Pairing
-                  </p>
-                  <Link
-                    to={`/product/${companionProduct._id}`}
-                    className="text-xs font-bold text-black hover:text-[#CB006B] truncate block"
-                  >
-                    {companionProduct.name}
-                  </Link>
-                  <p className="text-xs font-black text-black mt-1">
-                    €{Number(companionProduct.price).toFixed(2)}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 flex flex-col items-start lg:pl-8">
-              <p className="text-xs text-gray-500">Total Price:</p>
-              <p className="text-xl font-black text-black mt-0.5">
-                €{bundleTotal.toFixed(2)}
-              </p>
-              <button
-                type="button"
-                disabled={bundleTotal === 0}
-                onClick={handleAddBundleToBag}
-                className="mt-4 bg-[#111111] hover:bg-[#CB006B] disabled:bg-gray-300 text-white px-7 py-3 text-[11px] font-bold uppercase tracking-[0.2em] transition-colors cursor-pointer"
-              >
-                {bundleAdded ? 'ADDED TO BAG ✓' : 'ADD BOTH TO BAG'}
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ৩. REVIEWS & QUESTIONS সেকশন */}
+      {/* ২. REVIEWS & QUESTIONS সেকশন */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20 pt-12 border-t border-gray-200 space-y-10">
         <div>
-          <h2 className="text-lg font-bold text-black">Reviews</h2>
+          <h2 className="text-lg font-bold text-black">Community Reviews</h2>
           <p className="text-xs text-gray-600 mt-3 mb-2">Rate this Product</p>
 
           <div className="flex items-center gap-1.5">
@@ -698,7 +545,7 @@ export default function ProductDetails() {
                   onMouseEnter={() => setHoverRating(star)}
                   onMouseLeave={() => setHoverRating(0)}
                   onClick={() => setSelectedRating(star)}
-                  className={`w-10 h-10 border flex items-center justify-center transition-colors ${
+                  className={`w-10 h-10 border flex items-center justify-center transition-colors cursor-pointer ${
                     filled
                       ? 'border-black bg-black text-white'
                       : 'border-gray-300 bg-white text-gray-400 hover:border-black'
@@ -725,14 +572,14 @@ export default function ProductDetails() {
               <textarea
                 rows="3"
                 required
-                placeholder="Share your thoughts about this product..."
+                placeholder="Share your experience with this product..."
                 value={reviewText}
                 onChange={(e) => setReviewText(e.target.value)}
                 className="w-full border border-gray-300 bg-white p-3 text-xs focus:outline-none focus:border-black"
               />
               <button
                 type="submit"
-                className="bg-black hover:bg-[#CB006B] text-white px-5 py-2 text-[11px] font-bold uppercase tracking-widest transition-colors"
+                className="bg-black hover:bg-[#CB006B] text-white px-5 py-2 text-[11px] font-bold uppercase tracking-widest transition-colors cursor-pointer"
               >
                 Submit Review
               </button>
@@ -758,11 +605,11 @@ export default function ProductDetails() {
         </div>
 
         <div className="pt-8 border-t border-gray-200">
-          <h2 className="text-lg font-bold text-black mb-3">Questions</h2>
+          <h2 className="text-lg font-bold text-black mb-3">Product Q&A</h2>
           <button
             type="button"
             onClick={() => setShowQuestionForm(!showQuestionForm)}
-            className="bg-[#111111] hover:bg-[#CB006B] text-white px-5 py-2.5 text-[11px] font-bold uppercase tracking-widest transition-colors"
+            className="bg-[#111111] hover:bg-[#CB006B] text-white px-5 py-2.5 text-[11px] font-bold uppercase tracking-widest transition-colors cursor-pointer"
           >
             ASK A QUESTION
           </button>
@@ -782,7 +629,7 @@ export default function ProductDetails() {
               />
               <button
                 type="submit"
-                className="bg-black text-white px-4 py-2 text-[11px] font-bold uppercase tracking-wider"
+                className="bg-black text-white px-4 py-2 text-[11px] font-bold uppercase tracking-wider cursor-pointer"
               >
                 Post
               </button>
@@ -800,81 +647,170 @@ export default function ProductDetails() {
         </div>
       </section>
 
-      {/* ৪. OTHER CUSTOMERS BOUGHT গ্রিড */}
+      {/* ৩. YOU MAY ALSO LOVE (রিলেটেড শোকেস গ্রিড) */}
       {relatedProducts.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 pt-12 border-t border-gray-200">
           <h2 className="text-center text-sm sm:text-base font-bold uppercase tracking-[0.25em] text-black mb-10">
-            OTHER CUSTOMERS BOUGHT
+            YOU MAY ALSO LOVE
           </h2>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-6">
-            {relatedProducts.map((item) => (
-              <div
-                key={item._id}
-                className="group flex flex-col justify-between border border-transparent hover:border-gray-200 p-2 transition-colors"
-              >
-                <div>
-                  <div className="relative aspect-square bg-[#F7F7F7] overflow-hidden mb-3">
-                    <Link to={`/product/${item._id}`}>
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((item) => {
+              const shadeCount = item.shades?.length || 0;
+              return (
+                <div
+                  key={item._id}
+                  className="group flex flex-col justify-between border border-gray-100 hover:border-gray-300 p-2.5 transition-colors bg-white"
+                >
+                  <div>
+                    <div className="relative aspect-square bg-[#F7F7F7] overflow-hidden mb-3">
+                      <Link to={`/product/${item._id}`}>
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      </Link>
+
+                      <span className="absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-white/90 border border-gray-200 flex items-center justify-center text-[8px] font-black uppercase text-black">
+                        WBB
+                      </span>
+                    </div>
+
+                    <Link
+                      to={`/product/${item._id}`}
+                      className="text-xs font-bold text-black hover:text-[#CB006B] line-clamp-2 leading-snug min-h-[34px] block"
+                    >
+                      {item.name}
                     </Link>
 
-                    <span className="absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-white/90 border border-gray-200 flex items-center justify-center text-[8px] font-black uppercase text-black">
-                      WBB
-                    </span>
+                    <div className="mt-2">
+                      <span className="inline-block border border-gray-300 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-gray-600">
+                        {item.badge || item.category?.sub || 'SIGNATURE'}
+                      </span>
+                    </div>
 
-                    <button
-                      type="button"
-                      className="absolute top-2.5 right-2.5 text-gray-600 hover:text-[#CB006B] transition-colors"
-                      aria-label="Wishlist"
-                    >
-                      <Heart className="w-4 h-4" />
-                    </button>
+                    <p className="text-[11px] font-medium text-gray-500 mt-2 mb-3">
+                      {shadeCount > 1
+                        ? `${shadeCount} Shades Available`
+                        : item.shades?.[0]?.name || 'Luxury Edition'}
+                    </p>
                   </div>
 
                   <Link
                     to={`/product/${item._id}`}
-                    className="text-xs font-medium text-black hover:text-[#CB006B] line-clamp-2 leading-snug min-h-[34px]"
+                    className="w-full bg-[#111111] hover:bg-[#CB006B] text-white py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] transition-colors flex items-center justify-center gap-1.5"
                   >
-                    {item.name}
+                    <Eye className="w-3.5 h-3.5" /> VIEW DETAILS
                   </Link>
-
-                  <div className="mt-2">
-                    <span className="inline-block border border-gray-300 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-gray-600">
-                      {item.badge || item.category?.sub || 'BESTSELLER'}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-1 mt-2 text-black">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-3 h-3 fill-black text-black" />
-                    ))}
-                    <span className="text-[10px] text-gray-500 ml-1">
-                      ({item.reviews || 12})
-                    </span>
-                  </div>
-
-                  <p className="text-xs font-black text-black mt-1.5 mb-3">
-                    €{Number(item.price).toFixed(2)}
-                  </p>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => addToCart && addToCart(item, 1)}
-                  className="w-full bg-[#111111] hover:bg-[#CB006B] text-white py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] transition-colors cursor-pointer"
-                >
-                  ADD TO BAG
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
+
+      {/* প্রোডাক্ট ইনকোয়ারি মডাল */}
+      <AnimatePresence>
+        {isInquiryOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsInquiryOpen(false)}
+            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white w-full max-w-md p-6 sm:p-8 border border-gray-200 shadow-2xl relative"
+            >
+              <button
+                type="button"
+                onClick={() => setIsInquiryOpen(false)}
+                className="absolute top-4 right-4 text-gray-400 hover:text-black cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              {inquirySent ? (
+                <div className="py-10 text-center space-y-3">
+                  <CheckCircle2 className="w-12 h-12 text-[#CB006B] mx-auto" />
+                  <h3 className="text-lg font-black uppercase tracking-widest text-black">
+                    Inquiry Received
+                  </h3>
+                  <p className="text-xs text-gray-600 leading-relaxed">
+                    Thank you! Our White Birch Beauty team will get back to you shortly regarding <strong>{product.name}</strong>.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#CB006B]">
+                    White Birch Beauty Concierge
+                  </p>
+                  <h3 className="text-xl font-bold text-black mt-1">
+                    Product Inquiry
+                  </h3>
+                  <p className="text-xs text-gray-500 mt-1 mb-5">
+                    {product.name} {selectedShade ? `• ${selectedShade}` : ''}
+                  </p>
+
+                  <form onSubmit={handleInquirySubmit} className="space-y-3.5">
+                    <input
+                      type="text"
+                      required
+                      placeholder="Your Full Name *"
+                      value={inquiryForm.name}
+                      onChange={(e) =>
+                        setInquiryForm({ ...inquiryForm, name: e.target.value })
+                      }
+                      className="w-full border border-gray-300 px-3.5 py-2.5 text-xs focus:outline-none focus:border-black"
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        type="email"
+                        required
+                        placeholder="Email Address *"
+                        value={inquiryForm.email}
+                        onChange={(e) =>
+                          setInquiryForm({ ...inquiryForm, email: e.target.value })
+                        }
+                        className="w-full border border-gray-300 px-3.5 py-2.5 text-xs focus:outline-none focus:border-black"
+                      />
+                      <input
+                        type="tel"
+                        placeholder="Phone / WhatsApp"
+                        value={inquiryForm.phone}
+                        onChange={(e) =>
+                          setInquiryForm({ ...inquiryForm, phone: e.target.value })
+                        }
+                        className="w-full border border-gray-300 px-3.5 py-2.5 text-xs focus:outline-none focus:border-black"
+                      />
+                    </div>
+                    <textarea
+                      rows="3"
+                      required
+                      value={inquiryForm.message}
+                      onChange={(e) =>
+                        setInquiryForm({ ...inquiryForm, message: e.target.value })
+                      }
+                      className="w-full border border-gray-300 p-3 text-xs focus:outline-none focus:border-black"
+                    />
+                    <button
+                      type="submit"
+                      className="w-full bg-black hover:bg-[#CB006B] text-white py-3.5 text-xs font-bold uppercase tracking-[0.2em] transition-colors cursor-pointer"
+                    >
+                      Send Inquiry
+                    </button>
+                  </form>
+                </>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ফুলস্ক্রিন জুম লাইটবক্স */}
       <AnimatePresence>
@@ -889,7 +825,7 @@ export default function ProductDetails() {
             <button
               type="button"
               onClick={() => setIsLightboxOpen(false)}
-              className="absolute top-5 right-5 text-white hover:text-[#CB006B] p-2"
+              className="absolute top-5 right-5 text-white hover:text-[#CB006B] p-2 cursor-pointer"
             >
               <X className="w-7 h-7" />
             </button>
