@@ -1,90 +1,82 @@
-import { useState, useEffect, useContext } from 'react';
+import { useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { ShoppingBag, Loader2, Filter, Check } from 'lucide-react';
+import { Eye, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { CartContext } from '../../context/CartContext';
+import { productsData } from '../../data/products';
+
+// Cloudinary ইমেজগুলোকে কার্ডের সাইজ অনুযায়ী হালকা ও ফাস্ট করার হেল্পার
+const getOptimizedImage = (url) => {
+  if (!url || typeof url !== 'string') return '';
+  if (url.includes('res.cloudinary.com') && url.includes('/upload/')) {
+    return url.replace('/upload/', '/upload/f_auto,q_auto,w_500/');
+  }
+  return url;
+};
 
 export default function Shop() {
-  const [products, setProducts] = useState([]);
-  const [filteredProducts, setFilteredProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [addedId, setAddedId] = useState(null);
-
-  // URL থেকে ফিল্টার প্যারামিটারগুলো ধরার জন্য
   const [searchParams] = useSearchParams();
   const mainCategory = searchParams.get('main');
   const subCategory = searchParams.get('sub');
   const subChildCategory = searchParams.get('subChild');
   const badge = searchParams.get('badge');
 
-  // Context থেকে addToCart ফাংশনটি নেওয়া হলো
-  const { addToCart } = useContext(CartContext);
-
-  // ১. ডাটাবেস থেকে সব ডাটা ফেচ করা
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-        const response = await fetch(`${apiUrl}/products`);
-
-        if (!response.ok) throw new Error('Failed to fetch');
-
-        const data = await response.json();
-        setProducts(data);
-        setLoading(false);
-      } catch (error) {
-        console.error('Error fetching products:', error);
-        setLoading(false);
-      }
-    };
-
-    fetchProducts();
+  // কুইক ফিল্টার বারের জন্য ইউনিক মেইন ক্যাটাগরি লিস্ট
+  const mainCategories = useMemo(() => {
+    const unique = new Set(
+      productsData.map((p) => p.category?.main).filter(Boolean)
+    );
+    return Array.from(unique);
   }, []);
 
-  // ২. URL পরিবর্তন হলে কেস-ইনসেন্সিটিভভাবে ডাটা ফিল্টার করা
-  useEffect(() => {
-    let result = products;
+  // URL প্যারামিটার অনুযায়ী কেস-ইনসেন্সিটিভভাবে প্রোডাক্ট ফিল্টার করা
+  const filteredProducts = useMemo(() => {
+    let result = productsData;
 
     if (mainCategory) {
       result = result.filter(
-        (p) => p.category?.main?.toLowerCase().trim() === mainCategory.toLowerCase().trim()
+        (p) =>
+          p.category?.main?.toLowerCase().trim() ===
+          mainCategory.toLowerCase().trim()
       );
     }
     if (subCategory) {
       result = result.filter(
-        (p) => p.category?.sub?.toLowerCase().trim() === subCategory.toLowerCase().trim()
+        (p) =>
+          p.category?.sub?.toLowerCase().trim() ===
+          subCategory.toLowerCase().trim()
       );
     }
     if (subChildCategory) {
       result = result.filter(
-        (p) => p.category?.subChild?.toLowerCase().trim() === subChildCategory.toLowerCase().trim()
+        (p) =>
+          p.category?.subChild?.toLowerCase().trim() ===
+          subChildCategory.toLowerCase().trim()
       );
     }
     if (badge) {
       result = result.filter(
-        (p) => p.badge?.toLowerCase().trim() === badge.toLowerCase().trim()
+        (p) =>
+          p.badge?.toLowerCase().trim() === badge.toLowerCase().trim()
       );
     }
 
-    setFilteredProducts(result);
-  }, [products, searchParams, mainCategory, subCategory, subChildCategory, badge]);
-
-  const handleAdd = (product) => {
-    addToCart(product, 1);
-    setAddedId(product._id);
-    setTimeout(() => setAddedId(null), 1400);
-  };
+    return result;
+  }, [mainCategory, subCategory, subChildCategory, badge]);
 
   // পেজের হেডিং ডাইনামিক করা
-  const pageTitle = subChildCategory || subCategory || mainCategory || 'All Products';
+  const pageTitle =
+    subChildCategory || subCategory || mainCategory || 'All Collection';
 
   return (
     <div className="w-full min-h-screen bg-[#F9F9F9] pt-6 sm:pt-10 pb-20">
       <div className="max-w-350 mx-auto px-3 sm:px-6 lg:px-8">
         
         {/* Page Header (Mobile & Desktop Responsive) */}
-        <div className="flex flex-row justify-between items-center sm:items-end mb-6 sm:mb-10 border-b border-gray-200 pb-4 sm:pb-6 gap-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 sm:mb-8 border-b border-gray-200 pb-4 sm:pb-6 gap-4">
           <div>
+            <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#CB006B] flex items-center gap-1.5 mb-1">
+              <Sparkles className="w-3 h-3" /> White Birch Beauty Catalog
+            </span>
             <motion.h1
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -93,42 +85,67 @@ export default function Shop() {
               {pageTitle}
             </motion.h1>
             <p className="text-gray-500 text-[10px] sm:text-xs mt-1 sm:mt-2 font-medium uppercase tracking-widest">
-              Showing {filteredProducts.length} results
+              Showcasing {filteredProducts.length}{' '}
+              {filteredProducts.length === 1 ? 'Product' : 'Products'}
             </p>
           </div>
 
-          {/* Filter Button (Mobile + Desktop) */}
-          <button className="flex items-center gap-1.5 sm:gap-2 border border-gray-300 bg-white px-3.5 py-2 sm:px-5 sm:py-2.5 hover:border-[#CB006B] hover:text-[#CB006B] transition-colors shrink-0">
-            <Filter className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest">Filter</span>
-          </button>
+          {/* Interactive Quick Category Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
+            <Link
+              to="/shop"
+              className={`px-3.5 py-2 text-[10px] sm:text-xs font-bold uppercase tracking-widest border transition-colors shrink-0 ${
+                !mainCategory && !subCategory && !subChildCategory && !badge
+                  ? 'bg-black text-white border-black'
+                  : 'bg-white text-black border-gray-300 hover:border-[#CB006B] hover:text-[#CB006B]'
+              }`}
+            >
+              All ({productsData.length})
+            </Link>
+
+            {mainCategories.map((cat) => {
+              const isActive =
+                mainCategory?.toLowerCase() === cat.toLowerCase() &&
+                !subCategory &&
+                !subChildCategory;
+              return (
+                <Link
+                  key={cat}
+                  to={`/shop?main=${encodeURIComponent(cat)}`}
+                  className={`px-3.5 py-2 text-[10px] sm:text-xs font-bold uppercase tracking-widest border transition-colors shrink-0 ${
+                    isActive
+                      ? 'bg-black text-white border-black'
+                      : 'bg-white text-black border-gray-300 hover:border-[#CB006B] hover:text-[#CB006B]'
+                  }`}
+                >
+                  {cat}
+                </Link>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Loading & Product Grid */}
-        {loading ? (
-          <div className="flex justify-center items-center h-64">
-            <Loader2 className="w-10 h-10 animate-spin text-[#CB006B]" />
-          </div>
-        ) : filteredProducts.length === 0 ? (
+        {/* Empty State or Showcase Grid */}
+        {filteredProducts.length === 0 ? (
           <div className="text-center py-20 flex flex-col items-center px-4">
             <h2 className="text-lg sm:text-2xl font-bold text-gray-400 uppercase tracking-widest">
               No products found
             </h2>
             <p className="text-gray-400 text-xs sm:text-sm mt-2">
-              Try checking another category
+              Try exploring another category from our collection
             </p>
             <Link
               to="/shop"
               className="mt-6 sm:mt-8 border-2 border-[#CB006B] text-[#CB006B] px-6 sm:px-8 py-2.5 sm:py-3 text-[11px] sm:text-xs font-bold uppercase tracking-widest hover:bg-[#CB006B] hover:text-white transition-colors"
             >
-              View All Products
+              View Full Catalog
             </Link>
           </div>
         ) : (
           /* মোবাইলে ২ কলাম, ট্যাবলেটে ৩ কলাম, ডেস্কটপে ৪ কলাম */
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
             {filteredProducts.map((product, index) => {
-              const isAdded = addedId === product._id;
+              const shadeCount = product.shades?.length || 0;
               return (
                 <motion.div
                   key={product._id}
@@ -140,10 +157,14 @@ export default function Shop() {
                   <div>
                     {/* Image Container (মোবাইলে aspect-square ও ডেস্কটপে aspect-[4/5]) */}
                     <div className="relative w-full aspect-square sm:aspect-[4/5] bg-gray-50 overflow-hidden">
-                      <Link to={`/product/${product._id}`} className="block w-full h-full">
+                      <Link
+                        to={`/product/${product._id}`}
+                        className="block w-full h-full"
+                      >
                         <img
-                          src={product.image}
+                          src={getOptimizedImage(product.image)}
                           alt={product.name}
+                          decoding="async"
                           className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-in-out"
                         />
                       </Link>
@@ -155,30 +176,25 @@ export default function Shop() {
                         </div>
                       )}
 
-                      {/* Desktop Hover Add to Bag Button */}
+                      {/* Desktop Hover View Details Button */}
                       <div className="hidden lg:block absolute bottom-0 left-0 w-full p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out">
-                        <button
-                          type="button"
-                          onClick={() => handleAdd(product)}
-                          className="w-full bg-black/90 hover:bg-[#CB006B] text-white py-3.5 text-xs font-bold tracking-widest uppercase flex items-center justify-center gap-2 backdrop-blur-sm transition-colors cursor-pointer"
+                        <Link
+                          to={`/product/${product._id}`}
+                          className="w-full bg-black/90 hover:bg-[#CB006B] text-white py-3.5 text-xs font-bold tracking-widest uppercase flex items-center justify-center gap-2 backdrop-blur-sm transition-colors"
                         >
-                          {isAdded ? (
-                            <>
-                              <Check className="w-4 h-4" /> Added
-                            </>
-                          ) : (
-                            <>
-                              <ShoppingBag className="w-4 h-4" /> Add to Bag
-                            </>
-                          )}
-                        </button>
+                          <Eye className="w-4 h-4" />
+                          View Details
+                        </Link>
                       </div>
                     </div>
 
-                    {/* Product Info */}
+                    {/* Product Showcase Info */}
                     <div className="flex flex-col text-center pt-3 pb-2.5 sm:pt-4 sm:pb-4 px-2.5 sm:px-4">
                       <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-widest text-gray-400 mb-1">
-                        {product.category?.sub || product.category?.main || 'Beauty'}
+                        {product.category?.subChild ||
+                          product.category?.sub ||
+                          product.category?.main ||
+                          'Beauty'}
                       </span>
                       <Link
                         to={`/product/${product._id}`}
@@ -186,29 +202,22 @@ export default function Shop() {
                       >
                         {product.name}
                       </Link>
-                      <span className="text-xs sm:text-sm font-black text-gray-800 mt-1 sm:mt-1.5">
-                        €{Number(product.price).toFixed(2)}
+                      <span className="text-[10px] sm:text-xs font-medium text-gray-500 mt-1 sm:mt-1.5">
+                        {shadeCount > 1
+                          ? `${shadeCount} Shades Available`
+                          : product.shades?.[0]?.name || 'Signature Edition'}
                       </span>
                     </div>
                   </div>
 
-                  {/* Mobile & Tablet Direct Add to Bag Button (হোভার ছাড়াই ক্লিক করা যাবে) */}
+                  {/* Mobile & Tablet Direct View Details Button */}
                   <div className="lg:hidden px-2.5 pb-3 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => handleAdd(product)}
+                    <Link
+                      to={`/product/${product._id}`}
                       className="w-full bg-black active:bg-[#CB006B] text-white py-2.5 text-[10px] font-bold tracking-[0.15em] uppercase flex items-center justify-center gap-1.5 transition-colors"
                     >
-                      {isAdded ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" /> Added
-                        </>
-                      ) : (
-                        <>
-                          <ShoppingBag className="w-3.5 h-3.5" /> Add to Bag
-                        </>
-                      )}
-                    </button>
+                      <Eye className="w-3.5 h-3.5" /> View Details
+                    </Link>
                   </div>
                 </motion.div>
               );
