@@ -181,7 +181,7 @@ export default function Footer() {
       href="https://genesysltd.co.uk"
       target="_blank"
       rel="noopener noreferrer"
-      className="text-black text-[11px] sm:text-xs poppins-medium tracking-[0.1em]"
+      className="text-black text-[11px] sm:text-xs poppins-medium tracking-widest"
     >
       Developed by Genesys Tech UK
     </a>
