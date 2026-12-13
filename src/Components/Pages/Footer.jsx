@@ -140,7 +140,7 @@ export default function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-[#CB006B] shrink-0 mt-0.5" />
                 <span className="text-gray-700 text-xs sm:text-sm poppins-normal leading-relaxed">
-                  123 Beauty Avenue,<br className="hidden lg:inline" /> London, UK, W1D 3QU
+                  14 Neptune Court,<br className="hidden lg:inline" />Vanguard Way, Cardiff, CF24 5PJ, United Kingdom
                 </span>
               </li>
               <li className="flex items-center gap-3">
@@ -173,15 +173,20 @@ export default function Footer() {
 
         {/* Bottom Section: Copyright */}
         <div className="flex flex-col md:flex-row justify-between items-center pt-6 sm:pt-8 border-t border-[#F4C2D7] gap-3 md:gap-0">
-          <p className="text-gray-700 text-xs sm:text-[13px] poppins-medium text-center md:text-left">
-            &copy; {currentYear} White Birch Beauty. All rights reserved.
-          </p>
-          <div className="flex items-center gap-6">
-            <span className="text-[#CB006B] text-[11px] sm:text-xs poppins-bold uppercase tracking-[0.2em]">
-              Official Brand Showcase
-            </span>
-          </div>
-        </div>
+  <p className="text-gray-700 text-xs sm:text-[13px] poppins-medium text-center md:text-left">
+    &copy; {currentYear} White Birch Beauty. All rights reserved.
+  </p>
+  <div className="flex items-center gap-6">
+    <a
+      href="https://genesysltd.co.uk"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-black text-[11px] sm:text-xs poppins-medium tracking-[0.1em]"
+    >
+      Developed by Genesys Tech UK
+    </a>
+  </div>
+</div>
 
       </div>
     </footer>
