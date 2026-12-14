@@ -72,7 +72,7 @@ export default function Shop() {
       <div className="max-w-350 mx-auto px-3 sm:px-6 lg:px-8">
         
         {/* Page Header (Mobile & Desktop Responsive) */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 sm:mb-8 border-b border-gray-200 pb-4 sm:pb-6 gap-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 sm:mb-10 border-b border-gray-200 pb-4 sm:pb-6 gap-4">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#CB006B] flex items-center gap-1.5 mb-1">
               <Sparkles className="w-3 h-3" /> White Birch Beauty Catalog
@@ -125,7 +125,7 @@ export default function Shop() {
           </div>
         </div>
 
-        {/* Empty State or Showcase Grid */}
+        {/* Empty State or Minimal Showcase Grid */}
         {filteredProducts.length === 0 ? (
           <div className="text-center py-20 flex flex-col items-center px-4">
             <h2 className="text-lg sm:text-2xl font-bold text-gray-400 uppercase tracking-widest">
@@ -142,86 +142,58 @@ export default function Shop() {
             </Link>
           </div>
         ) : (
-          /* মোবাইলে ২ কলাম, ট্যাবলেটে ৩ কলাম, ডেস্কটপে ৪ কলাম */
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
-            {filteredProducts.map((product, index) => {
-              const shadeCount = product.shades?.length || 0;
-              return (
-                <motion.div
-                  key={product._id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.04, duration: 0.35 }}
-                  className="group relative flex flex-col justify-between bg-white border border-gray-100 shadow-xs hover:shadow-md transition-shadow"
-                >
-                  <div>
-                    {/* Image Container (মোবাইলে aspect-square ও ডেস্কটপে aspect-[4/5]) */}
-                    <div className="relative w-full aspect-square sm:aspect-[4/5] bg-gray-50 overflow-hidden">
-                      <Link
-                        to={`/product/${product._id}`}
-                        className="block w-full h-full"
-                      >
-                        <img
-                          src={getOptimizedImage(product.image)}
-                          alt={product.name}
-                          decoding="async"
-                          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-in-out"
-                        />
-                      </Link>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 lg:gap-x-8 lg:gap-y-12">
+            {filteredProducts.map((product, index) => (
+              <motion.div
+                key={product._id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.04, duration: 0.35 }}
+                className="group flex flex-col bg-transparent"
+              >
+                {/* 1:1 Square Image Container */}
+                <div className="relative w-full aspect-square overflow-hidden bg-transparent">
+                  <Link
+                    to={`/product/${product._id}`}
+                    className="block w-full h-full"
+                  >
+                    <img
+                      src={getOptimizedImage(product.image)}
+                      alt={product.name}
+                      decoding="async"
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-in-out"
+                    />
+                  </Link>
 
-                      {/* Badge */}
-                      {product.badge && (
-                        <div className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-[#CB006B] text-white text-[8px] sm:text-[9px] font-black tracking-widest px-2 py-1 sm:px-3 sm:py-1.5 uppercase shadow-sm">
-                          {product.badge}
-                        </div>
-                      )}
-
-                      {/* Desktop Hover View Details Button */}
-                      <div className="hidden lg:block absolute bottom-0 left-0 w-full p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out">
-                        <Link
-                          to={`/product/${product._id}`}
-                          className="w-full bg-black/90 hover:bg-[#CB006B] text-white py-3.5 text-xs font-bold tracking-widest uppercase flex items-center justify-center gap-2 backdrop-blur-sm transition-colors"
-                        >
-                          <Eye className="w-4 h-4" />
-                          View Details
-                        </Link>
-                      </div>
-                    </div>
-
-                    {/* Product Showcase Info */}
-                    <div className="flex flex-col text-center pt-3 pb-2.5 sm:pt-4 sm:pb-4 px-2.5 sm:px-4">
-                      <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-widest text-gray-400 mb-1">
-                        {product.category?.subChild ||
-                          product.category?.sub ||
-                          product.category?.main ||
-                          'Beauty'}
-                      </span>
-                      <Link
-                        to={`/product/${product._id}`}
-                        className="text-[11px] sm:text-[13px] font-bold text-black hover:text-[#CB006B] transition-colors uppercase tracking-wider line-clamp-2 min-h-[32px] sm:min-h-0 sm:line-clamp-1"
-                      >
-                        {product.name}
-                      </Link>
-                      <span className="text-[10px] sm:text-xs font-medium text-gray-500 mt-1 sm:mt-1.5">
-                        {shadeCount > 1
-                          ? `${shadeCount} Shades Available`
-                          : product.shades?.[0]?.name || 'Signature Edition'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Mobile & Tablet Direct View Details Button */}
-                  <div className="lg:hidden px-2.5 pb-3 pt-1">
+                  {/* Hover Details Button */}
+                  <div className="absolute bottom-0 left-0 w-full p-3 sm:p-4 opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-in-out">
                     <Link
                       to={`/product/${product._id}`}
-                      className="w-full bg-black active:bg-[#CB006B] text-white py-2.5 text-[10px] font-bold tracking-[0.15em] uppercase flex items-center justify-center gap-1.5 transition-colors"
+                      className="w-full bg-black/90 hover:bg-[#CB006B] text-white py-2.5 sm:py-3.5 text-[10px] sm:text-xs font-bold tracking-widest uppercase flex items-center justify-center gap-2 backdrop-blur-xs transition-colors"
                     >
-                      <Eye className="w-3.5 h-3.5" /> View Details
+                      <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      View Details
                     </Link>
                   </div>
-                </motion.div>
-              );
-            })}
+                </div>
+
+                {/* Minimal Product Info: শুধু ক্যাটাগরি এবং নাম */}
+                <div className="flex flex-col text-center pt-3 px-1">
+                  <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">
+                    {product.category?.subChild ||
+                      product.category?.sub ||
+                      product.category?.main ||
+                      'Beauty'}
+                  </span>
+                  <Link
+                    to={`/product/${product._id}`}
+                    className="text-xs sm:text-[13px] font-bold text-black hover:text-[#CB006B] transition-colors uppercase tracking-wider line-clamp-2"
+                  >
+                    {product.name}
+                  </Link>
+                </div>
+              </motion.div>
+            ))}
           </div>
         )}
       </div>

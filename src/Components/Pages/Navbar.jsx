@@ -7,10 +7,18 @@ import {
   X,
   ChevronDown,
   UserCircle,
-  ArrowUpRight
+  ArrowUpRight,
+  Sparkles
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { productsData } from '../../data/products';
+
+const announcementItems = [
+  'Explore Our Signature Collection',
+  '100% Cruelty-Free & Dermatologist Tested',
+  '24-Hour Long-Lasting Luxury Formulas',
+  'Discover Your Signature Glow With White Birch Beauty',
+];
 
 export default function Navbar() {
   const [activeMenu, setActiveMenu] = useState(null);
@@ -117,17 +125,39 @@ export default function Navbar() {
     <>
       {/* Sticky Wrapper: স্ক্রল করলে শুধু টপবার হাইড হবে, ন্যাভবারের হাইট একই থাকবে */}
       <div className="w-full sticky top-0 z-50">
-        {/* Top Pink Announcement Bar (Hides on scroll) */}
+        {/* Top Pink Announcement Bar — Continuous Left-to-Right Marquee */}
         <div
-          className={`w-full bg-[#f50083] text-white text-[11px] sm:text-xs poppins-semibold flex justify-center items-center tracking-[0.18em] overflow-hidden transition-all duration-300 ${
+          className={`w-full bg-[#f50083] text-white text-[11px] sm:text-xs poppins-semibold tracking-[0.18em] overflow-hidden transition-all duration-300 ${
             isScrolled
               ? 'max-h-0 py-0 opacity-0'
               : 'max-h-12 py-2.5 opacity-100'
           }`}
         >
-          <Link to="/shop" className="uppercase hover:underline cursor-pointer">
-            Explore Our Signature Collection
-          </Link>
+          <motion.div
+            className="flex w-max items-center"
+            initial={{ x: '-50%' }}
+            animate={{ x: '0%' }}
+            transition={{
+              repeat: Infinity,
+              ease: 'linear',
+              duration: 28,
+            }}
+          >
+            {[0, 1].map((loopIndex) => (
+              <div key={loopIndex} className="flex items-center shrink-0">
+                {announcementItems.map((text, idx) => (
+                  <Link
+                    key={`${loopIndex}-${idx}`}
+                    to="/shop"
+                    className="uppercase hover:underline cursor-pointer inline-flex items-center gap-3 mx-6 sm:mx-10 whitespace-nowrap"
+                  >
+                    
+                    <span>{text}</span>
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </motion.div>
         </div>
 
         {/* Main Header (Fixed height h-24, does not shrink on scroll) */}
