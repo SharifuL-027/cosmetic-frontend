@@ -227,5 +227,35 @@ export const productsData = [
       "Talc, Mica, Silica, Dimethicone, Magnesium Stearate, Ethylhexyl Palmitate, Tocopheryl Acetate, Phenoxyethanol, Iron Oxides (CI 77491, CI 77492, CI 77499).",
     howToUse:
       "Swirl a fluffy powder brush or press the included puff lightly onto the compact, then sweep over the T-zone and face to set foundation or refresh your complexion."
+  },
+  {
+    _id: "wbb-false-eye-lashes",
+    name: "WBB False Eye Lashes",
+    category: {
+      main: "Makeup",
+      sub: "Eyes",
+      subChild: "False Eyelashes"
+    },
+    badge: "3D Volume",
+    image: "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245386/WhatsApp_Image_2026-12-14_at_4.20.38_PM_lnoipz.jpg", // এখানে তোমার False Eye Lashes-এর Cloudinary ইমেজ লিংকটি বসিয়ে দিও
+    images: [
+      "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245386/WhatsApp_Image_2026-12-14_a_hmmbtx.jpg",
+      "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245386/WhatsApp_Image_2026-12-_ojrizn.jpg",
+      "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245386/WhatsApp_Image_2026-12-14_at_4.20.38_PM_lnoipz.jpg"
+    ],
+    shades: [
+      { name: "01 Natural Wispy", color: "#1A1A1A" },
+      { name: "02 Flutter Volume", color: "#111111" },
+      { name: "03 Dramatic Glam", color: "#050505" }
+    ],
+    highlights: ["Feather-Light Band", "Reusable Up To 20 Wears", "3D Mink-Effect Fibers", "Cruelty Free"],
+    whyWeLoveIt:
+      "Ultra-soft, weightless 3D faux-mink fibers crafted on a flexible cotton band that hugs the lash line effortlessly for natural flutter or red-carpet drama without feeling heavy.",
+    description:
+      "Instantly elevate your eye look with White Birch Beauty False Eye Lashes. Handcrafted with multi-layered tapered fibers, these reusable lashes blend seamlessly with your natural lashes for soft, feathery volume and all-day comfort.",
+    ingredients:
+      "100% Cruelty-Free Synthetic Silk & Faux-Mink Fibers, Flexible Soft Cotton Lash Band.",
+    howToUse:
+      "Gently remove lashes from the tray and measure against your eye, trimming the outer edge if needed. Apply a thin layer of lash adhesive along the band, wait 20–30 seconds until tacky, and press gently along your natural lash line."
   }
 ];

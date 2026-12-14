@@ -264,7 +264,7 @@ export default function ProductDetails() {
           
           {/* বাম কলাম: গ্যালারি, কোয়ালিটি ট্যাগ ও অ্যাকর্ডিয়ন (৭ কলাম) */}
           <div className="lg:col-span-7">
-            <div className="relative w-full aspect-[4/3] sm:aspect-[16/13] bg-[#F7F7F7] border border-gray-200 overflow-hidden group">
+            <div className="relative w-full aspect-4/3 sm:aspect-16/13 bg-[#F7F7F7] border border-gray-200 overflow-hidden group">
               <AnimatePresence mode="wait">
                 <motion.img
                   key={galleryImages[activeImgIndex]}
