@@ -6,7 +6,7 @@ export default function AdminRoute() {
   const user = userInfo ? JSON.parse(userInfo) : null;
 
   if (user && user.role === 'admin') {
-    return <Outlet />; // অ্যাডমিন হলে তাকে পেজ দেখতে দেবে
+    return <Outlet />; 
   }
 
 
