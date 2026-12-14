@@ -23,7 +23,7 @@ export default function ProductDetails() {
   // হার্ডকোডেড ডেটা থেকে প্রোডাক্ট খোঁজা
   const product = productsData.find((item) => item._id === id) || null;
 
-  // রিলেটেড প্রোডাক্ট (একই ক্যাটাগরিকে প্রাধান্য দিয়ে সর্বোচ্চ ৪টি)
+  // রিলেটেড প্রোডাক্ট (একই ক্যাটাগরিকে প্রাধান্য দিয়ে সর্বোচ্চ ৪টি)
   const relatedProducts = product
     ? (() => {
         const others = productsData.filter((item) => item._id !== product._id);
@@ -41,7 +41,7 @@ export default function ProductDetails() {
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
-  // ইনকোয়ারি মডাল স্টেট
+  // ইনকোয়ারি মডাল স্টেট
   const [isInquiryOpen, setIsInquiryOpen] = useState(false);
   const [inquirySent, setInquirySent] = useState(false);
   const [inquiryForm, setInquiryForm] = useState({
@@ -51,7 +51,7 @@ export default function ProductDetails() {
     message: ''
   });
 
-  // অ্যাকর্ডিয়ন স্টেট
+  // অ্যাকর্ডিয়ন স্টেট
   const [openAccordion, setOpenAccordion] = useState('description');
 
   // রিভিউ ও প্রশ্নোত্তর স্টেট
@@ -135,7 +135,7 @@ export default function ProductDetails() {
     );
   };
 
-  // ইনকোয়ারি মডাল ওপেন করা
+  // ইনকোয়ারি মডাল ওপেন করা
   const openProductInquiry = () => {
     const shadeText = selectedShade ? ` (Shade/Variant: ${selectedShade})` : '';
     setInquiryForm((prev) => ({
@@ -262,9 +262,10 @@ export default function ProductDetails() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           
-          {/* বাম কলাম: গ্যালারি, কোয়ালিটি ট্যাগ ও অ্যাকর্ডিয়ন (৭ কলাম) */}
+          {/* বাম কলাম: গ্যালারি, কোয়ালিটি ট্যাগ ও অ্যাকর্ডিয়ন (৭ কলাম) */}
           <div className="lg:col-span-7">
-            <div className="relative w-full aspect-4/3 sm:aspect-16/13 bg-[#F7F7F7] border border-gray-200 overflow-hidden group">
+            {/* Creamy Image Container with object-contain (কোনো ছবি কাটবে না) */}
+            <div className="relative w-full aspect-square sm:aspect-[4/3] bg-[#FAF6F1] border border-[#EDE6DC] overflow-hidden group flex items-center justify-center p-4 sm:p-8">
               <AnimatePresence mode="wait">
                 <motion.img
                   key={galleryImages[activeImgIndex]}
@@ -274,7 +275,7 @@ export default function ProductDetails() {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0.4 }}
                   transition={{ duration: 0.25 }}
-                  className="w-full h-full object-contain sm:object-cover"
+                  className="w-full h-full object-contain"
                 />
               </AnimatePresence>
 
@@ -289,7 +290,7 @@ export default function ProductDetails() {
                   <button
                     type="button"
                     onClick={handlePrevImage}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 hover:bg-black hover:text-white text-black border border-gray-200 flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 hover:bg-black hover:text-white text-black border border-[#E6DDD1] flex items-center justify-center transition-colors shadow-sm cursor-pointer"
                     aria-label="Previous image"
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -297,7 +298,7 @@ export default function ProductDetails() {
                   <button
                     type="button"
                     onClick={handleNextImage}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 hover:bg-black hover:text-white text-black border border-gray-200 flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 hover:bg-black hover:text-white text-black border border-[#E6DDD1] flex items-center justify-center transition-colors shadow-sm cursor-pointer"
                     aria-label="Next image"
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -308,14 +309,14 @@ export default function ProductDetails() {
               <button
                 type="button"
                 onClick={() => setIsLightboxOpen(true)}
-                className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white hover:bg-black hover:text-white text-black border border-gray-200 flex items-center justify-center shadow-sm transition-colors cursor-pointer"
+                className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white hover:bg-black hover:text-white text-black border border-[#E6DDD1] flex items-center justify-center shadow-sm transition-colors cursor-pointer"
                 title="Zoom Image"
               >
                 <ZoomIn className="w-4 h-4" />
               </button>
             </div>
 
-            {/* থাম্বনেইল গ্যালারি */}
+            {/* থাম্বনেইল গ্যালারি (Creamy background + object-contain) */}
             {galleryImages.length > 1 && (
               <div className="flex items-center gap-2.5 mt-3 overflow-x-auto pb-1">
                 {galleryImages.map((imgUrl, idx) => (
@@ -323,23 +324,23 @@ export default function ProductDetails() {
                     key={idx}
                     type="button"
                     onClick={() => setActiveImgIndex(idx)}
-                    className={`w-16 h-16 sm:w-20 sm:h-20 shrink-0 border-2 overflow-hidden bg-[#F7F7F7] transition-all cursor-pointer ${
+                    className={`w-16 h-16 sm:w-20 sm:h-20 shrink-0 border-2 overflow-hidden bg-[#FAF6F1] p-1 transition-all cursor-pointer ${
                       activeImgIndex === idx
                         ? 'border-black opacity-100'
-                        : 'border-gray-200 opacity-65 hover:opacity-100'
+                        : 'border-[#EDE6DC] opacity-70 hover:opacity-100'
                     }`}
                   >
                     <img
                       src={imgUrl}
                       alt={`Thumbnail ${idx + 1}`}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                     />
                   </button>
                 ))}
               </div>
             )}
 
-            {/* কোয়ালিটি হাইলাইট ট্যাগস */}
+            {/* কোয়ালিটি হাইলাইট ট্যাগস */}
             <div className="mt-5 pt-4 border-t border-gray-100">
               <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-2.5 flex items-center gap-1.5">
                 <Award className="w-3.5 h-3.5 text-[#CB006B]" /> WBB Quality Assurance
@@ -348,7 +349,7 @@ export default function ProductDetails() {
                 {highlightTags.map((tag) => (
                   <span
                     key={tag}
-                    className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-700 bg-[#F7F7F7] border border-gray-200"
+                    className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-700 bg-[#FAF6F1] border border-[#EDE6DC]"
                   >
                     {tag}
                   </span>
@@ -356,7 +357,7 @@ export default function ProductDetails() {
               </div>
             </div>
 
-            {/* প্রোডাক্ট ডিটেইলস ৪টি অ্যাকর্ডিয়ন */}
+            {/* প্রোডাক্ট ডিটেইলস ৪টি অ্যাকর্ডিয়ন */}
             <div className="mt-8 border-t border-gray-200 divide-y divide-gray-200">
               {accordions.map((acc) => {
                 const isOpen = openAccordion === acc.id;
@@ -397,8 +398,8 @@ export default function ProductDetails() {
             </div>
           </div>
 
-          {/* ডান কলাম: ব্র্যান্ড স্টোরি, শেড এক্সপ্লোরার ও ইনকোয়ারি CTA (৫ কলাম) */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+          {/* ডান কলাম: ক্রিমি ইনফো বক্স (৫ কলাম) */}
+          <div className="lg:col-span-5 lg:sticky lg:top-24 bg-[#FAF6F1] border border-[#EDE6DC] p-6 sm:p-8 space-y-6">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#CB006B] mb-1.5">
                 {product.category?.sub || product.category?.main || 'White Birch Beauty'}
@@ -425,7 +426,7 @@ export default function ProductDetails() {
             </div>
 
             {/* ব্র্যান্ড এক্সক্লুসিভ নোট বক্স */}
-            <div className="bg-[#F6F5F3] border border-gray-200 p-4 flex items-start gap-3">
+            <div className="bg-white/80 border border-[#E6DDD1] p-4 flex items-start gap-3">
               <Sparkles className="w-4 h-4 text-[#CB006B] shrink-0 mt-0.5" />
               <div>
                 <p className="text-xs font-bold text-black uppercase tracking-wider">
@@ -437,7 +438,7 @@ export default function ProductDetails() {
               </div>
             </div>
 
-            {/* শেড / ভ্যারিয়েন্ট এক্সপ্লোরার */}
+            {/* শেড / ভ্যারিয়েন্ট এক্সপ্লোরার */}
             {product.shades && product.shades.length > 0 && (
               <div className="pt-1">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-gray-700 mb-3">
@@ -463,7 +464,7 @@ export default function ProductDetails() {
                         style={{ backgroundColor: colorCode }}
                         className={`w-9 h-9 rounded-full border transition-transform cursor-pointer ${
                           isActive
-                            ? 'ring-2 ring-offset-2 ring-black scale-110 border-white'
+                            ? 'ring-2 ring-offset-2 ring-offset-[#FAF6F1] ring-black scale-110 border-white'
                             : 'border-gray-300 hover:scale-105'
                         }`}
                         title={name}
@@ -477,7 +478,7 @@ export default function ProductDetails() {
                         className={`px-3.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
                           isActive
                             ? 'border-black bg-black text-white'
-                            : 'border-gray-300 text-gray-700 hover:border-black'
+                            : 'border-[#DCD3C6] bg-white text-gray-700 hover:border-black'
                         }`}
                       >
                         {name}
@@ -488,7 +489,7 @@ export default function ProductDetails() {
               </div>
             )}
 
-            {/* প্রোডাক্ট ইনকোয়ারি ও উইশলিস্ট বাটন */}
+            {/* প্রোডাক্ট ইনকোয়ারি ও উইশলিস্ট বাটন */}
             <div className="flex items-stretch gap-2.5 pt-2">
               <button
                 type="button"
@@ -502,10 +503,10 @@ export default function ProductDetails() {
               <button
                 type="button"
                 onClick={() => setIsWishlisted(!isWishlisted)}
-                className={`w-12 h-12 border flex items-center justify-center transition-colors cursor-pointer ${
+                className={`w-12 h-12 border bg-white flex items-center justify-center transition-colors cursor-pointer ${
                   isWishlisted
-                    ? 'border-[#CB006B] text-[#CB006B] bg-[#CB006B]/5'
-                    : 'border-gray-300 text-black hover:border-black'
+                    ? 'border-[#CB006B] text-[#CB006B]'
+                    : 'border-[#DCD3C6] text-black hover:border-black'
                 }`}
                 aria-label="Save to Favorites"
                 title="Save to Favorites"
@@ -516,7 +517,7 @@ export default function ProductDetails() {
               </button>
             </div>
 
-            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+            <div className="pt-3 border-t border-[#E6DDD1] flex items-center justify-between text-[11px] text-gray-500">
               <span>Category: {product.category?.subChild || product.category?.sub}</span>
               <Link
                 to="/shop"
@@ -560,7 +561,7 @@ export default function ProductDetails() {
           {selectedRating > 0 && (
             <form
               onSubmit={handleReviewSubmit}
-              className="mt-4 max-w-lg p-4 border border-gray-200 bg-[#FAFAFA] space-y-3"
+              className="mt-4 max-w-lg p-4 border border-[#EDE6DC] bg-[#FAF6F1] space-y-3"
             >
               <input
                 type="text"
@@ -647,7 +648,7 @@ export default function ProductDetails() {
         </div>
       </section>
 
-      {/* ৩. YOU MAY ALSO LOVE (রিলেটেড শোকেস গ্রিড) */}
+      {/* ৩. YOU MAY ALSO LOVE (রিলেটেড শোকেস গ্রিড — ক্রিমি ইমেজ বক্স + object-contain) */}
       {relatedProducts.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-24 pt-12 border-t border-gray-200">
           <h2 className="text-center text-sm sm:text-base font-bold uppercase tracking-[0.25em] text-black mb-10">
@@ -663,16 +664,16 @@ export default function ProductDetails() {
                   className="group flex flex-col justify-between border border-gray-100 hover:border-gray-300 p-2.5 transition-colors bg-white"
                 >
                   <div>
-                    <div className="relative aspect-square bg-[#F7F7F7] overflow-hidden mb-3">
-                      <Link to={`/product/${item._id}`}>
+                    <div className="relative aspect-square bg-[#FAF6F1] overflow-hidden mb-3 p-2 flex items-center justify-center">
+                      <Link to={`/product/${item._id}`} className="w-full h-full flex items-center justify-center">
                         <img
                           src={item.image}
                           alt={item.name}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
                         />
                       </Link>
 
-                      <span className="absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-white/90 border border-gray-200 flex items-center justify-center text-[8px] font-black uppercase text-black">
+                      <span className="absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-white/90 border border-[#EDE6DC] flex items-center justify-center text-[8px] font-black uppercase text-black">
                         WBB
                       </span>
                     </div>
@@ -710,7 +711,7 @@ export default function ProductDetails() {
         </section>
       )}
 
-      {/* প্রোডাক্ট ইনকোয়ারি মডাল */}
+      {/* প্রোডাক্ট ইনকোয়ারি মডাল */}
       <AnimatePresence>
         {isInquiryOpen && (
           <motion.div

@@ -10,28 +10,30 @@ const highlights = [
 
 export default function LatestFromWBB() {
   return (
-    <section className="w-full bg-white py-20 md:py-28 border-t border-gray-100 overflow-hidden">
-      <div className="max-w-450 mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="w-full bg-[#FAF6F1] py-20 md:py-28 border-t border-gray-100 overflow-hidden">
+      <div className="max-w-350 mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
           
           {/* Left Editorial Image Frame */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.7, ease: 'easeOut' }}
-            className="lg:col-span-6 relative"
-          >
-            <div className="relative aspect-4/3 sm:aspect-5/4 w-full overflow-hidden rounded-[18px] bg-[#F9F9F9] border border-gray-200 shadow-sm group">
-              <img
-                src="https://res.cloudinary.com/wtbwxhmc/image/upload/v1796731488/Requesting_nicer_model_5673804b_tbqeez.jpg"
-                alt="The latest from White Birch Beauty"
-                decoding="async"
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-1000 ease-out"
-              />
-
-            </div>
-          </motion.div>
+<motion.div
+  initial={{ opacity: 0, x: -30 }}
+  whileInView={{ opacity: 1, x: 0 }}
+  viewport={{ once: true, margin: '-80px' }}
+  transition={{ duration: 0.7, ease: 'easeOut' }}
+  className="lg:col-span-6 relative"
+>
+  <Link
+    to="/shop"
+    className="group relative block w-full aspect-square rounded-[18px] overflow-hidden bg-white border border-[#E6DDD1] shadow-md"
+  >
+    <img
+      src="https://res.cloudinary.com/wtbwxhmc/image/upload/v1796731488/Requesting_nicer_model_5673804b_tbqeez.jpg"
+      alt="The latest from White Birch Beauty"
+      decoding="async"
+      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+    />
+  </Link>
+</motion.div>
 
           {/* Right Product Praise & Storytelling Content */}
           <motion.div
@@ -41,11 +43,8 @@ export default function LatestFromWBB() {
             transition={{ duration: 0.7, ease: 'easeOut' }}
             className="lg:col-span-6 flex flex-col justify-center"
           >
-            <span className="text-[11px] poppins-bold uppercase tracking-[0.28em] text-[#CB006B]">
-              Refined Artistry &amp; Performance
-            </span>
-
-            <h2 className="mt-3 text-3xl sm:text-4xl md:text-5xl poppins-bold-italic tracking-tight text-black uppercase leading-[1.15]">
+            
+            <h2 className="mt-3 text-3xl md:text-5xl poppins-bold-italic tracking-tight text-black uppercase leading-[1.15]">
               The latest from{' '}
               <span className="text-[#CB006B]">White Birch Beauty</span>
             </h2>

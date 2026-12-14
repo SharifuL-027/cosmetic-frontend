@@ -68,8 +68,7 @@ export const productsData = [
     badge: "Kissproof",
     image: "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245387/WhatsAppsdadd_ffoaes.jpg",
     images: [
-      "https://res.cloudinary.com/wtbwxhmc/image/upload/v1796709817/WhatsApp_Image_2026-10-11_at_8.27.49_PM_gn4xw9.jpg",
-      "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245387/WhatsAppsdadd_ffoaes.jpg",
+     "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245387/WhatsAppsdadd_ffoaes.jpg",
       "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245386/WhatsApp_Image_2026-1_j9kbty.jpg",
       "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245387/WhatsApp_sdras_poertt.jpg",
       "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245386/WhatsApp_choco_hr4azw.jpg",
@@ -247,6 +246,7 @@ export const productsData = [
     images: [
       "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245386/WhatsApp_Image_2026-12-14_a_hmmbtx.jpg",
       "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245386/WhatsApp_Image_2026-12-_ojrizn.jpg",
+      "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245387/WhatsApp_Image_2026-12-14_at_4.25.27_PM_laj0uz.jpg",
       "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245386/WhatsApp_Image_2026-12-14_at_4.20.38_PM_lnoipz.jpg"
     ],
     shades: [

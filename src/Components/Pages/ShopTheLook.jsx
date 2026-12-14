@@ -63,7 +63,7 @@ export default function ShopTheLook() {
   }, []);
 
   return (
-    <section className="w-full bg-white py-20 border-t border-gray-100">
+    <section className="w-full bg-[#FAF6F1] py-20 border-t border-gray-100">
       <div className="max-w-400 mx-auto px-4 sm:px-6 lg:px-8 space-y-28 sm:space-y-32">
         
         {/* Header */}

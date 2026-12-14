@@ -83,7 +83,7 @@ export default function CategoryShowcase() {
   }, []);
 
   return (
-    <section className="w-full bg-white py-20 px-4 sm:px-6 lg:px-8">
+    <section className="w-full bg-[#FAF6F1] py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-400 mx-auto">
         {/* Simple & Elegant Header */}
         <div className="flex justify-center mb-10 text-center">

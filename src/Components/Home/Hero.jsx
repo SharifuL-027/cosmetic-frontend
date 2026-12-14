@@ -39,7 +39,17 @@ const slides = [
   subtitle: "Discover your perfect match for lightweight, 24H long-lasting natural radiance.",
   buttonText: "SHOP FOUNDATION",
   link: "/shop?sub=Foundation",
-  }
+  },
+  {
+  id: 5,
+  image: "https://res.cloudinary.com/kpuio2i4/image/upload/v1797250710/Using_model_with_product_a2dc10c0_2K_bk7gwo.jpg",
+  preTitle: "VELVET PRECISION",
+  title: "KISSPROOF LIP LINER",
+  subtitle: "Sculpt and define your lips with rich, smudge-proof velvet matte color that lasts all day.",
+  buttonText: "EXPLORE LIP LINER",
+  link: "/shop?subChild=Lip%20Liner",
+},
+ 
 ];
 
 export default function Hero() {

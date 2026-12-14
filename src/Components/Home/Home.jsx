@@ -7,6 +7,7 @@ import FaqSection from './FaqSection';
 import FoundationBanner from './FoundationBanner';
 import LatestFromWBB from './LatestFromWBB';
 import LuxuryBeauty from './LuxuryBeauty';
+import NewAdditionSpotlight from './NewAdditionSpotlight';
 import TrendingMarquee from './TrendingMarquee';
 
 export default function Home() {
@@ -20,6 +21,7 @@ export default function Home() {
       <ShopTheLook/>
       <BannerPromotion/>
       <LatestFromWBB/>
+      <NewAdditionSpotlight/>
       <ReviewSection/>
       <FaqSection/>
     </div>

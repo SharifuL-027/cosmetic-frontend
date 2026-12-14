@@ -64,7 +64,7 @@ export default function ReviewSection() {
   };
 
   return (
-    <section className="w-full bg-[#FAF9F6] py-24 px-4 sm:px-6 lg:px-8 border-t border-gray-200/60 poppins-medium">
+    <section className="w-full bg-[#FAF6F1] py-24 px-4 sm:px-6 lg:px-8 poppins-medium">
       <div className="max-w-6xl mx-auto">
         
         {/* Header & Rating Summary */}

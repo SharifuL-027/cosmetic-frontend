@@ -152,10 +152,10 @@ export default function Footer() {
               <li className="flex items-center gap-3">
                 <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-[#CB006B] shrink-0" />
                 <a
-                  href="mailto:support@whitebirchbeauty.com"
+                  href="mailto:whitebirchbeauty@gmail.com"
                   className="text-gray-700 text-xs sm:text-sm poppins-normal hover:text-[#CB006B] transition-colors"
                 >
-                  support@whitebirchbeauty.com
+                  whitebirchbeauty@gmail.com
                 </a>
               </li>
             </ul>

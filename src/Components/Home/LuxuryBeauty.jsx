@@ -21,7 +21,7 @@ export default function LuxuryBeauty() {
   }, []);
 
   return (
-    <section className="w-full bg-white py-24 overflow-hidden">
+    <section className="w-full bg-[#FAF6F1] py-24 overflow-hidden">
       {/* GPU Hardware-Accelerated Smooth Marquee CSS */}
       <style>{`
         @keyframes wbbMarqueeLeftToRight {
