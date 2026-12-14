@@ -66,9 +66,15 @@ export const productsData = [
       subChild: "Lip Liner"
     },
     badge: "Kissproof",
-    image: "https://res.cloudinary.com/wtbwxhmc/image/upload/v1796709817/WhatsApp_Image_2026-10-11_at_8.27.49_PM_gn4xw9.jpg",
+    image: "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245387/WhatsAppsdadd_ffoaes.jpg",
     images: [
-      "https://res.cloudinary.com/wtbwxhmc/image/upload/v1796709817/WhatsApp_Image_2026-10-11_at_8.27.49_PM_gn4xw9.jpg"
+      "https://res.cloudinary.com/wtbwxhmc/image/upload/v1796709817/WhatsApp_Image_2026-10-11_at_8.27.49_PM_gn4xw9.jpg",
+      "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245387/WhatsAppsdadd_ffoaes.jpg",
+      "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245386/WhatsApp_Image_2026-1_j9kbty.jpg",
+      "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245387/WhatsApp_sdras_poertt.jpg",
+      "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245386/WhatsApp_choco_hr4azw.jpg",
+      "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245386/WhatsApp_ucaiev.jpg",
+      "https://res.cloudinary.com/kpuio2i4/image/upload/v1797245385/sadsdadf_xmhdds.jpg"
     ],
     shades: [
       { name: "01 Nude Whisper", color: "#C98A7B" },
