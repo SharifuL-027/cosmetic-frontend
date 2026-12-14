@@ -8,7 +8,6 @@ import {
   ChevronDown,
   UserCircle,
   ArrowUpRight,
-  Sparkles
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { productsData } from '../../data/products';
