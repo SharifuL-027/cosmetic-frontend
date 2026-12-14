@@ -3,6 +3,7 @@ import ReviewSection from '../Pages/ReviewSection';
 import ShopTheLook from '../Pages/ShopTheLook';
 import BannerPromotion from './BannerPromotion';
 import CategoryShowcase from './CategoryShowcase';
+import FaqSection from './FaqSection';
 import FoundationBanner from './FoundationBanner';
 import LatestFromWBB from './LatestFromWBB';
 import LuxuryBeauty from './LuxuryBeauty';
@@ -20,6 +21,7 @@ export default function Home() {
       <BannerPromotion/>
       <LatestFromWBB/>
       <ReviewSection/>
+      <FaqSection/>
     </div>
   );
 }
